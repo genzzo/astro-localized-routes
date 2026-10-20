@@ -9,6 +9,7 @@ export default defineConfig({
     starlight({
       title: "astro-localized-routes",
       description: "Translated URLs for every page of your Astro site, from a single page file.",
+      logo: { src: "../assets/logo.svg" },
       social: [
         {
           icon: "github",
