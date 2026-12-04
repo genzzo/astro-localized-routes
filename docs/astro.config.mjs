@@ -1,8 +1,8 @@
 // @ts-check
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
+import { pluginCollapsibleSections } from "@expressive-code/plugin-collapsible-sections";
 import starlightLinksValidator from "starlight-links-validator";
-import starlightThemeRapide from "starlight-theme-rapide";
 
 export default defineConfig({
   // the address of the docs, used for the sitemap and the canonical and hreflang tags
@@ -20,6 +20,13 @@ export default defineConfig({
           href: "https://github.com/genzzo/astro-localized-routes",
         },
       ],
+      editLink: {
+        baseUrl: "https://github.com/genzzo/astro-localized-routes/edit/main/docs/",
+      },
+      // lets long code blocks fold lines that aren't the point, e.g. ```js collapse={1-5}
+      expressiveCode: {
+        plugins: [pluginCollapsibleSections()],
+      },
       // English is served at the root (`/guides/...`), the other locales under their prefix
       // (`/fr/guides/...`); untranslated pages fall back to English with a notice
       defaultLocale: "root",
@@ -30,7 +37,6 @@ export default defineConfig({
         ar: { label: "العربية", lang: "ar", dir: "rtl" },
       },
       plugins: [
-        starlightThemeRapide(),
         // pages are translated progressively, so translated pages can link to English fallbacks
         starlightLinksValidator({ errorOnFallbackPages: false }),
       ],
