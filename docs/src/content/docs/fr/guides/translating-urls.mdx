@@ -53,7 +53,7 @@ Les paramètres gardent leur nom, car votre page les lit par leur nom, et un par
 Les valeurs des paramètres sont les mêmes dans chaque langue : `/journal/mon-article` et `/en/blog/mon-article` affichent la même page avec `slug` défini sur `mon-article`. Dans un build statique, `getStaticPaths` s'exécute pour chaque route localisée et renvoie les mêmes chemins pour toutes.
 
 :::note
-Les valeurs traduites pour un paramètre, comme `/journal/mon-article` et `/en/blog/my-article`, ne sont pas encore prises en charge.
+Le routage ne traduit pas les valeurs des paramètres, comme `/journal/mon-article` et `/en/blog/my-article`. Pour créer un lien vers une entrée dont le slug diffère dans chaque langue, passez son slug à [`getLocalizedPath`](/fr/guides/linking-to-pages/#paramètres).
 :::
 
 ## La page d'accueil

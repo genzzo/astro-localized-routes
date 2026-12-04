@@ -5,6 +5,14 @@ description: Ce que signifie chaque erreur levée par astro-localized-routes, et
 
 L'intégration vérifie votre configuration au démarrage d'Astro, et s'arrête avec l'une de ces erreurs quand quelque chose ne va pas.
 
+## Default locale must be one of the locales
+
+```
+Default locale "de" must be one of the locales: ["fr","en"]
+```
+
+[`defaultLocale`](/fr/reference/configuration/#defaultlocale) ne fait pas partie de [`locales`](/fr/reference/configuration/#locales). Ajoutez-la à `locales`, ou choisissez l'une d'elles.
+
 ## Missing route for pattern
 
 ```
@@ -39,6 +47,12 @@ Un chemin localisé est déjà utilisé par une autre page, ou par une autre lan
 
 Cela arrive aussi quand votre projet a une page au chemin d'une page d'erreur localisée, comme `src/pages/en/404.astro`. Définissez [`errorPages: []`](/fr/guides/error-pages/) pour utiliser vos propres pages.
 
+```
+Localized pattern conflict: pattern "/fr/x" for file "fr/x.astro" and locale "fr" is already used by locale "en"
+```
+
+Une route ne peut servir qu'une seule langue. Cela arrive quand deux langues d'une page se retrouvent au chemin propre de la page. Par exemple, avec `locales: ["en", "fr"]` et `defaultLocale: "en"`, `src/pages/fr/x.astro` avec `"/fr/x": { en: "/fr/x", fr: "/x" }` est servi à `/fr/x` en anglais, et à `/fr` + `/x` en français. Donnez un autre chemin à la page dans l'une des langues.
+
 ## Localized patterns are not allowed to use error page paths
 
 ```
@@ -69,4 +83,7 @@ La même page est configurée deux fois dans [`routes`](/fr/reference/configurat
 Missing parameter "slug" for the route "/journal/[slug]"
 ```
 
-Cette erreur est levée par [`getAlternates`](/fr/reference/runtime-api/#getalternates) quand il manque un paramètre de la route dans le contexte qu'elle reçoit. Passez `Astro`, ou le contexte complet d'un endpoint ou du middleware, plutôt qu'un objet que vous construisez vous-même.
+Cette erreur est levée pendant le rendu d'une page, et non au démarrage d'Astro :
+
+- Par [`getAlternates`](/fr/reference/runtime-api/#getalternates), quand il manque un paramètre de la route dans le contexte qu'elle reçoit. Passez `Astro`, ou le contexte complet d'un endpoint ou du middleware, plutôt qu'un objet que vous construisez vous-même.
+- Par [`getLocalizedPath`](/fr/reference/runtime-api/#getlocalizedpath), quand vous passez une route sans valeur pour l'un de ses paramètres, ou avec `undefined`. Passez le paramètre, ou définissez-le sur `null` pour obtenir `undefined` quand la page n'existe pas dans cette langue. Voir [Pages qui n'existent pas dans chaque langue](/fr/guides/linking-to-pages/#pages-qui-nexistent-pas-dans-chaque-langue).

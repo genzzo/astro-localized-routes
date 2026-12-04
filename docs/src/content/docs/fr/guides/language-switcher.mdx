@@ -26,20 +26,18 @@ const current = getLocale(Astro);
 
 <nav aria-label="Language">
   <ul>
-    {
-      getAlternates(Astro).map(({ locale, path }) => (
-        <li>
-          <a
-            href={path}
-            hreflang={locale}
-            lang={locale}
-            aria-current={locale === current ? "page" : undefined}
-          >
-            {labels[locale]}
-          </a>
-        </li>
-      ))
-    }
+    {getAlternates(Astro).map(({ locale, path }) => (
+      <li>
+        <a
+          href={path}
+          hreflang={locale}
+          lang={locale}
+          aria-current={locale === current ? "page" : undefined}
+        >
+          {labels[locale]}
+        </a>
+      </li>
+    ))}
   </ul>
 </nav>
 ```
@@ -58,11 +56,9 @@ const alternates = getAlternates(Astro);
 ---
 
 <head>
-  {
-    alternates.map(({ locale, path }) => (
-      <link rel="alternate" hreflang={locale} href={new URL(path, Astro.site)} />
-    ))
-  }
+  {alternates.map(({ locale, path }) => (
+    <link rel="alternate" hreflang={locale} href={new URL(path, Astro.site)} />
+  ))}
 </head>
 ```
 
@@ -77,7 +73,27 @@ Les chemins sont prêts à être utilisés dans des liens :
 
 Les routes dynamiques utilisent les paramètres actuels pour chaque langue, donc `/journal/mon-article` obtient `/en/blog/mon-article/`.
 
-Si vos slugs sont traduits, ou si une entrée n'existe pas dans chaque langue (par exemple, un article uniquement en français), construisez ces liens vous-même pour l'instant. Sinon, ils mènent à des pages qui n'ont pas été générées.
+Si vos slugs sont traduits, ou si une entrée n'existe pas dans chaque langue (par exemple, un article uniquement en français), construisez plutôt ces liens avec [`getLocalizedPath`](/fr/guides/linking-to-pages/). Sinon, ils mènent à des pages qui n'ont pas été générées.
+
+Par exemple, avec des articles qui stockent le slug de chaque traduction, et `null` pour une langue dans laquelle ils ne sont pas traduits :
+
+```astro title="src/components/PostLanguageSwitcher.astro"
+---
+import { getLocalizedPath, locales } from "virtual:astro-localized-routes";
+
+const { post } = Astro.props;
+
+// `post.data.slugs` is `{ fr: "mon-article", en: "my-article" }`
+const alternates = locales.flatMap((locale) => {
+  const path = getLocalizedPath("/blog/[slug]", locale, {
+    slug: post.data.slugs[locale] ?? null,
+  });
+  return path === undefined ? [] : [{ locale, path }];
+});
+---
+```
+
+Les langues dans lesquelles l'article n'est pas traduit sont exclues, comme avec `getAlternates`.
 
 ## Quand la liste est vide
 

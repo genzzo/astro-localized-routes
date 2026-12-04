@@ -1,0 +1,84 @@
+---
+title: Créer des liens vers d'autres pages
+description: Créez des liens vers n'importe quelle page dans n'importe quelle langue avec getLocalizedPath.
+---
+
+Le chemin d'une page dépend de la langue, donc un lien écrit à la main, comme `href="/a-propos"`, ne fonctionne que dans l'une d'elles. [`getLocalizedPath`](/fr/reference/runtime-api/#getlocalizedpath) renvoie le chemin d'une page dans la langue que vous passez :
+
+```astro title="src/components/Nav.astro"
+---
+import { getLocale, getLocalizedPath } from "virtual:astro-localized-routes";
+
+const locale = getLocale(Astro);
+---
+
+<nav>
+  <a href={getLocalizedPath("/", locale)}>Home</a>
+  <a href={getLocalizedPath("/about", locale)}>About</a>
+</nav>
+```
+
+Avec `fr` comme langue par défaut et `"/about": { fr: "/a-propos", en: "/about" }`, les liens sont `/` et `/a-propos/` sur les pages en français, et `/en/` et `/en/about/` sur les pages en anglais.
+
+## Ce que vous pouvez passer
+
+Le premier argument indique vers quelle page créer le lien. Tous ces appels renvoient `/en/blog/mon-article/` avec `"/blog/[slug]": { fr: "/journal/[slug]", en: "/blog/[slug]" }` :
+
+| Vous passez                              | Exemple                                                              |
+| ---------------------------------------- | -------------------------------------------------------------------- |
+| La route de la page, comme dans `routes` | `getLocalizedPath("/blog/[slug]", "en", { slug: "mon-article" })`    |
+| L'une de ses routes localisées           | `getLocalizedPath("/journal/[slug]", "en", { slug: "mon-article" })` |
+| Un chemin de votre site                  | `getLocalizedPath("/journal/mon-article", "en")`                     |
+| Une URL                                  | `getLocalizedPath(Astro.url, "en")` sur `/journal/mon-article`       |
+
+Les routes et les chemins s'écrivent sans [`base`](https://docs.astro.build/fr/reference/configuration-reference/#base), comme les chemins de `routes`. Un objet `URL`, comme `Astro.url`, inclut `base`, qui est retiré pour vous. Passez une URL sous forme d'objet, et non `Astro.url.pathname`, sinon `base` est lu comme une partie du chemin.
+
+Le chemin renvoyé est prêt à être utilisé dans un lien, comme les chemins de [`getAlternates`](/fr/guides/language-switcher/#chemin-de-base-et-barres-obliques-finales) : il inclut `base`, et se termine par une barre oblique quand Astro en ajoute une à ses propres liens. La requête et le fragment d'un chemin sont conservés, donc `getLocalizedPath("/a-propos#team", "en")` renvoie `/en/about/#team`.
+
+## Paramètres
+
+Le troisième argument remplit les paramètres d'une route :
+
+```ts
+getLocalizedPath("/blog/[slug]", "en", { slug: "my-article" }); // "/en/blog/my-article/"
+```
+
+Un chemin a déjà ses paramètres, et ceux que vous passez les remplacent. Utilisez cela quand un slug est traduit :
+
+```ts
+getLocalizedPath("/journal/mon-article", "en", { slug: "my-article" }); // "/en/blog/my-article/"
+```
+
+Un paramètre manquant ou `undefined` lève une erreur [`Missing parameter`](/fr/reference/errors/#missing-parameter-for-the-route), pour qu'un paramètre oublié ne produise pas un lien cassé. Un paramètre rest, comme `[...path]`, peut être omis, car il peut être vide.
+
+## Pages qui n'existent pas dans chaque langue
+
+Quand une entrée n'est pas traduite, définissez son paramètre sur `null`. `getLocalizedPath` renvoie alors `undefined` au lieu de lever une erreur, et vous pouvez omettre le lien :
+
+```astro title="src/pages/blog/[slug].astro"
+---
+import { getLocalizedPath } from "virtual:astro-localized-routes";
+
+const { post } = Astro.props;
+// `post.data.translations` is `{ en?: string }`, the slug of the English version if there is one
+const english = getLocalizedPath("/blog/[slug]", "en", {
+  slug: post.data.translations.en ?? null,
+});
+---
+
+{english && <a href={english}>Read in English</a>}
+```
+
+## Quand elle renvoie `undefined`
+
+Vérifiez le résultat avant de l'utiliser quand la page pourrait ne pas exister. `getLocalizedPath` renvoie `undefined` quand :
+
+- le chemin n'est pas servi par une page localisée, par exemple un endpoint comme `/rss.xml`, une page d'erreur ou une faute de frappe,
+- la page n'a pas de chemin dans cette langue, par exemple avec [`missingRouteBehavior: "ignore"`](/fr/guides/missing-translations/),
+- un paramètre de la route est défini sur `null`,
+- la langue ne fait pas partie de vos `locales`, par exemple une valeur lue dans un paramètre de requête.
+
+## `getLocalizedPath` ou `getAlternates`
+
+- Pour créer des liens vers la **page actuelle** dans chaque langue, pour un sélecteur de langue ou des liens `hreflang`, utilisez [`getAlternates`](/fr/guides/language-switcher/). Elle n'a besoin d'aucun argument en dehors d'`Astro`.
+- Pour créer un lien vers une **autre page**, ou vers la page actuelle quand son slug est traduit, utilisez `getLocalizedPath`.

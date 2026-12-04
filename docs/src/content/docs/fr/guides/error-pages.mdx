@@ -33,7 +33,7 @@ Visiter directement une copie localisée, comme `/en/404`, renvoie aussi un stat
 ## Sortie statique et serveur
 
 - **Sortie serveur :** les pages d'erreur localisées sont toujours rendues à la demande, pour que le middleware puisse sélectionner la bonne.
-- **Sortie statique :** votre hébergeur sert directement la page d'erreur et décide laquelle est affichée. Consultez la documentation de votre hébergeur pour savoir comment il choisit une page 404.
+- **Sortie statique :** votre hébergeur sert directement la page d'erreur et décide laquelle est affichée. Consultez la documentation de votre hébergeur pour savoir comment il choisit une page 404. Une page 404 à la racine prérendue est générée une seule fois, donc [`getLocale`](/fr/guides/current-locale/) y renvoie la langue par défaut, quel que soit le chemin manquant pour lequel l'hébergeur la sert.
 - **Sortie statique avec un adaptateur :** ajoutez `export const prerender = false` à la page d'erreur si vous voulez que le middleware la gère.
 
 ## Choisir les pages d'erreur

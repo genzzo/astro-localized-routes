@@ -75,7 +75,10 @@ const locale = getLocale(Astro);
 
 ## Remplacer les fonctions utilitaires d'astro:i18n
 
-Les fonctions utilitaires d'`astro:i18n` ne peuvent plus être utilisées. Pour les liens vers la page actuelle dans d'autres langues, comme `getRelativeLocaleUrl(locale, Astro.url.pathname)`, utilisez [`getAlternates`](/fr/guides/language-switcher/). Pour les liens vers d'autres pages, écrivez leurs chemins localisés.
+Les fonctions utilitaires d'`astro:i18n` ne peuvent plus être utilisées :
+
+- Pour les liens vers la page actuelle dans d'autres langues, comme `getRelativeLocaleUrl(locale, Astro.url.pathname)`, utilisez [`getAlternates`](/fr/guides/language-switcher/).
+- Pour les liens vers d'autres pages, comme `getRelativeLocaleUrl(locale, "about")`, utilisez [`getLocalizedPath`](/fr/guides/linking-to-pages/), qui traduit aussi le chemin : `getLocalizedPath("/about", locale)`.
 
 ## Ce qui n'a pas d'équivalent
 

@@ -50,11 +50,23 @@ export const onRequest = defineMiddleware((context, next) => {
 - **Les routes localisées** renvoient leur propre langue : `/a-propos` renvoie `fr` et `/en/about` renvoie `en`. Cela inclut les pages d'erreur localisées, comme `/en/404`.
 - **Toute autre route** renvoie la langue par laquelle commence son chemin, ou la langue par défaut. Par exemple, `/en/rss.xml` servi par `src/pages/[lang]/rss.xml.ts` renvoie `en`, et `/rss.xml` renvoie `fr`.
 - **Les pages d'erreur à la racine** utilisent aussi le chemin demandé : `/en/missing` renvoie `en`, même après qu'Astro l'a réécrit en `/404`.
-- **Les îlots de serveur et les actions** renvoient la langue de la page qui les a appelés, d'après l'URL de la page dans le navigateur.
+- **Les îlots de serveur et les actions** renvoient la langue de la page qui les a appelés, d'après l'URL de la page que le navigateur envoie dans l'en-tête `Referer`.
 
-## Quand votre middleware réécrit vers une autre langue
+## Après une réécriture
 
-Les îlots de serveur et les actions s'appuient sur l'URL dans le navigateur. Quand votre propre middleware réécrit une requête vers une autre langue, par exemple `/` vers `/en` selon l'en-tête `Accept-Language`, l'URL dans le navigateur ne correspond plus à la page. Dans ce cas, passez vous-même la langue, comme prop de l'îlot ou dans les données d'entrée de l'action :
+Quand une requête est réécrite, par Astro ou par votre propre middleware, le chemin vers lequel elle a été réécrite est prioritaire, sauf s'il ne commence pas par une langue :
+
+- `/missing` réécrit en `/fr/missing` par votre middleware renvoie `fr`.
+- `/en/missing` réécrit en `/404` par Astro garde `en`, car `/404` ne commence pas par une langue.
+
+Une page 404 à la racine prérendue est générée une seule fois, donc elle renvoie toujours la langue par défaut, quel que soit le chemin manquant pour lequel votre hébergeur la sert. Voir [Pages d'erreur localisées](/fr/guides/error-pages/#sortie-statique-et-serveur).
+
+## Quand passer la langue aux îlots et aux actions
+
+Les îlots de serveur et les actions lisent la langue dans l'URL de la page dans le navigateur. Passez vous-même la langue, comme prop de l'îlot ou dans les données d'entrée de l'action, quand cette URL ne la donne pas :
+
+- Votre middleware réécrit une requête vers une autre langue, par exemple `/` vers `/en` selon l'en-tête `Accept-Language`, donc l'URL dans le navigateur ne correspond pas à la page.
+- Votre [`Referrer-Policy`](https://developer.mozilla.org/fr/docs/Web/HTTP/Headers/Referrer-Policy) est `no-referrer`, `origin` ou `strict-origin`, qui omettent le chemin, donc la langue par défaut est renvoyée. Par défaut, les navigateurs envoient l'URL complète à votre propre site.
 
 ```astro
 <Island server:defer locale={getLocale(Astro)} />
