@@ -1,11 +1,11 @@
 ---
 title: البدء السريع
-description: أنشئ موقعًا بالفرنسية والإنجليزية بعناوين URL مترجمة في خمس دقائق.
+description: أنشئ موقعًا بالإسبانية والإنجليزية بعناوين URL مترجمة في خمس دقائق.
 ---
 
 import { Steps } from "@astrojs/starlight/components";
 
-ينشئ هذا الدليل موقعًا صغيرًا بالفرنسية والإنجليزية، مع اعتماد الفرنسية لغةً افتراضية (default locale).
+ينشئ هذا الدليل موقعًا صغيرًا بالإسبانية والإنجليزية، مع اعتماد الإسبانية لغةً افتراضية (default locale).
 
 <Steps>
 
@@ -18,17 +18,17 @@ import { Steps } from "@astrojs/starlight/components";
    export default defineConfig({
      integrations: [
        localizedRoutes({
-         locales: ["fr", "en"],
-         defaultLocale: "fr",
+         locales: ["es", "en"],
+         defaultLocale: "es",
          routes: {
-           "/about": { fr: "/a-propos", en: "/about" },
+           "/about": { es: "/acerca-de", en: "/about" },
          },
        }),
      ],
    });
    ```
 
-   لا تحتاج الصفحة الرئيسية إلى مُدخل: يُقدَّم المسار `/` على `/` لكل لغة، أي `/` بالفرنسية و`/en` بالإنجليزية.
+   لا تحتاج الصفحة الرئيسية إلى مُدخل: يُقدَّم المسار `/` على `/` لكل لغة، أي `/` بالإسبانية و`/en` بالإنجليزية.
 
 2. أنشئ صفحاتك في `src/pages` كالمعتاد: الصفحتان `index.astro` و`about.astro`، مع تخطيط (layout) في `src/layouts/Layout.astro`. سمِّها كما تشاء، فعناوين URL تأتي من إعداداتك.
 
@@ -56,7 +56,7 @@ import { Steps } from "@astrojs/starlight/components";
    import Layout from "../layouts/Layout.astro";
 
    const content = {
-     fr: { title: "À propos", text: "Bonjour !" },
+     es: { title: "Acerca de", text: "¡Hola!" },
      en: { title: "About", text: "Hello!" },
    };
    const { title, text } = content[getLocale(Astro)];
@@ -70,10 +70,10 @@ import { Steps } from "@astrojs/starlight/components";
 
 5. شغّل خادم التطوير بالأمر `astro dev` وزُر صفحاتك:
 
-   | الصفحة        | `fr`        | `en`        |
+   | الصفحة        | `es`        | `en`        |
    | ------------- | ----------- | ----------- |
    | `index.astro` | `/`         | `/en`       |
-   | `about.astro` | `/a-propos` | `/en/about` |
+   | `about.astro` | `/acerca-de` | `/en/about` |
 
    يظل المسار الأصلي `/about` يعمل أيضًا. لتقديم المسارات المترجمة فقط، راجع [إخفاء المسارات الأصلية](/ar/guides/hiding-original-routes/).
 

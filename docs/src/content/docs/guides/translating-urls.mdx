@@ -17,21 +17,21 @@ The values are the paths for each locale, without the locale prefix:
 
 ```js title="astro.config.mjs"
 localizedRoutes({
-  locales: ["fr", "en", "de"],
-  defaultLocale: "fr",
+  locales: ["es", "en", "de"],
+  defaultLocale: "es",
   routes: {
-    "/about": { fr: "/a-propos", en: "/about", de: "/ueber-uns" },
-    "/blog": { fr: "/journal", en: "/blog", de: "/blog" },
+    "/about": { es: "/acerca-de", en: "/about", de: "/ueber-uns" },
+    "/blog": { es: "/articulos", en: "/blog", de: "/blog" },
   },
 });
 ```
 
 The default locale is served at its path as is, and every other locale under its prefix:
 
-| Page               | `fr` (default) | `en`        | `de`            |
+| Page               | `es` (default) | `en`        | `de`            |
 | ------------------ | -------------- | ----------- | --------------- |
-| `about.astro`      | `/a-propos`    | `/en/about` | `/de/ueber-uns` |
-| `blog/index.astro` | `/journal`     | `/en/blog`  | `/de/blog`      |
+| `about.astro`      | `/acerca-de`    | `/en/about` | `/de/ueber-uns` |
+| `blog/index.astro` | `/articulos`     | `/en/blog`  | `/de/blog`      |
 
 Each page needs a path for every locale. When one is missing, the build fails by default, see [missing translations](/guides/missing-translations/) to change that.
 
@@ -43,17 +43,17 @@ Dynamic routes are translated the same way. A path must use the same parameters 
 
 ```js title="astro.config.mjs"
 routes: {
-  "/blog/[slug]": { fr: "/journal/[slug]", en: "/blog/[slug]" },
-  "/docs/[...path]": { fr: "/documentation/[...path]", en: "/docs/[...path]" },
+  "/blog/[slug]": { es: "/articulos/[slug]", en: "/blog/[slug]" },
+  "/docs/[...path]": { es: "/documentacion/[...path]", en: "/docs/[...path]" },
 },
 ```
 
-Parameters keep their names, because your page reads them by name, and a rest parameter such as `[...path]` must stay a rest parameter. `/journal/[titre]` for `/blog/[slug]` is an [error](/reference/errors/#localized-patterns-must-use-the-same-parameters-as-their-page).
+Parameters keep their names, because your page reads them by name, and a rest parameter such as `[...path]` must stay a rest parameter. `/articulos/[titulo]` for `/blog/[slug]` is an [error](/reference/errors/#localized-patterns-must-use-the-same-parameters-as-their-page).
 
-The values of the parameters are the same in every locale: `/journal/mon-article` and `/en/blog/mon-article` render the same page with `slug` set to `mon-article`. In a static build, `getStaticPaths` runs for each localized route and returns the same paths for all of them.
+The values of the parameters are the same in every locale: `/articulos/mi-articulo` and `/en/blog/mi-articulo` render the same page with `slug` set to `mi-articulo`. In a static build, `getStaticPaths` runs for each localized route and returns the same paths for all of them.
 
 :::note
-The routing doesn't translate the values of parameters, such as `/journal/mon-article` and `/en/blog/my-article`. To link to an entry whose slug differs in each locale, pass its slug to [`getLocalizedPath`](/guides/linking-to-pages/#parameters).
+The routing doesn't translate the values of parameters, such as `/articulos/mi-articulo` and `/en/blog/my-article`. To link to an entry whose slug differs in each locale, pass its slug to [`getLocalizedPath`](/guides/linking-to-pages/#parameters).
 :::
 
 ## The home page
@@ -62,7 +62,7 @@ The routing doesn't translate the values of parameters, such as `/journal/mon-ar
 
 ```js title="astro.config.mjs"
 routes: {
-  "/": { fr: "/", en: "/home" },
+  "/": { es: "/", en: "/home" },
 },
 ```
 
@@ -72,22 +72,22 @@ The default locale is served without a prefix. With [`prefixDefaultLocale`](/ref
 
 ```js title="astro.config.mjs" ins={4}
 localizedRoutes({
-  locales: ["fr", "en"],
-  defaultLocale: "fr",
+  locales: ["es", "en"],
+  defaultLocale: "es",
   prefixDefaultLocale: true,
   routes: {
-    "/about": { fr: "/a-propos", en: "/about" },
+    "/about": { es: "/acerca-de", en: "/about" },
   },
 });
 ```
 
-| Page          | `fr` (default) | `en`        |
+| Page          | `es` (default) | `en`        |
 | ------------- | -------------- | ----------- |
-| `index.astro` | `/fr`          | `/en`       |
-| `about.astro` | `/fr/a-propos` | `/en/about` |
+| `index.astro` | `/es`          | `/en`       |
+| `about.astro` | `/es/acerca-de` | `/en/about` |
 
 The original routes, `/` and `/about`, are still served. To remove them, and redirect `/` to a locale, see [hiding the original routes](/guides/hiding-original-routes/).
 
 ## Conflicts
 
-A localized path can't be one that another page or another locale already uses. For example, mapping `/about` to `/blog` in French fails if `src/pages/blog.astro` exists. Error pages also keep their own paths: no page can be mapped to `/404` or `/500`. See the [error messages](/reference/errors/) for each case.
+A localized path can't be one that another page or another locale already uses. For example, mapping `/about` to `/blog` in Spanish fails if `src/pages/blog.astro` exists. Error pages also keep their own paths: no page can be mapped to `/404` or `/500`. See the [error messages](/reference/errors/) for each case.

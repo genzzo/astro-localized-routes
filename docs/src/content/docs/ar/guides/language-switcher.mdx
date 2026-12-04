@@ -9,7 +9,7 @@ description: اربط بالصفحة الحالية في اللغات الأخر
 ---
 import { getAlternates } from "virtual:astro-localized-routes";
 
-// on `/a-propos`: [{ locale: "fr", path: "/a-propos/" }, { locale: "en", path: "/en/about/" }]
+// on `/acerca-de`: [{ locale: "es", path: "/acerca-de/" }, { locale: "en", path: "/en/about/" }]
 const alternates = getAlternates(Astro);
 ---
 ```
@@ -20,7 +20,7 @@ const alternates = getAlternates(Astro);
 ---
 import { getAlternates, getLocale } from "virtual:astro-localized-routes";
 
-const labels = { fr: "Français", en: "English" };
+const labels = { es: "Español", en: "English" };
 const current = getLocale(Astro);
 ---
 
@@ -71,9 +71,9 @@ const alternates = getAlternates(Astro);
 
 ## المسارات الديناميكية وقيم slug المترجمة
 
-تستخدم المسارات الديناميكية المعاملات الحالية لكل اللغات، لذا يحصل `/journal/mon-article` على `/en/blog/mon-article/`.
+تستخدم المسارات الديناميكية المعاملات الحالية لكل اللغات، لذا يحصل `/articulos/mi-articulo` على `/en/blog/mi-articulo/`.
 
-إذا كانت قيم slug لديك مترجمة، أو كان أحد المُدخلات غير موجود في كل اللغات (مثل مقالة متوفرة بالفرنسية فقط)، فأنشئ تلك الروابط باستخدام [`getLocalizedPath`](/ar/guides/linking-to-pages/) بدلًا من ذلك. وإلا فستقود إلى صفحات لم تُبنَ.
+إذا كانت قيم slug لديك مترجمة، أو كان أحد المُدخلات غير موجود في كل اللغات (مثل مقالة متوفرة بالإسبانية فقط)، فأنشئ تلك الروابط باستخدام [`getLocalizedPath`](/ar/guides/linking-to-pages/) بدلًا من ذلك. وإلا فستقود إلى صفحات لم تُبنَ.
 
 على سبيل المثال، مع مقالات تخزّن قيمة slug لكل ترجمة، و`null` للغة التي لم تُترجم إليها:
 
@@ -83,7 +83,7 @@ import { getLocalizedPath, locales } from "virtual:astro-localized-routes";
 
 const { post } = Astro.props;
 
-// `post.data.slugs` is `{ fr: "mon-article", en: "my-article" }`
+// `post.data.slugs` is `{ es: "mi-articulo", en: "my-article" }`
 const alternates = locales.flatMap((locale) => {
   const path = getLocalizedPath("/blog/[slug]", locale, {
     slug: post.data.slugs[locale] ?? null,
@@ -99,4 +99,4 @@ const alternates = locales.flatMap((locale) => {
 
 تُرجع صفحات الخطأ، وجزر الخادم، والإجراءات، ومسارات الصفحات غير المترجمة قائمةً فارغة.
 
-عند تعطيل [`removeOriginalPageRoutes`](/ar/reference/configuration/#removeoriginalpageroutes)، يُرجع المسار الأصلي الذي لا تستخدمه أي لغة، مثل `/about` إلى جانب `/a-propos`، البدائلَ الخاصة بصفحته، ولا تتضمن هذه البدائل مساره هو.
+عند تعطيل [`removeOriginalPageRoutes`](/ar/reference/configuration/#removeoriginalpageroutes)، يُرجع المسار الأصلي الذي لا تستخدمه أي لغة، مثل `/about` إلى جانب `/acerca-de`، البدائلَ الخاصة بصفحته، ولا تتضمن هذه البدائل مساره هو.

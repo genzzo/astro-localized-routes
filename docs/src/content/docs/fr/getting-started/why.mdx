@@ -7,12 +7,12 @@ import { FileTree } from "@astrojs/starlight/components";
 
 ## Le problème
 
-Le routage i18n intégré d'Astro suit vos dossiers : chaque langue a son propre dossier dans `src/pages`, et chaque URL vient d'un nom de fichier. Traduire l'URL elle-même, comme `/a-propos` en français et `/en/about` en anglais, nécessite un fichier de page distinct pour chaque langue :
+Le routage i18n intégré d'Astro suit vos dossiers : chaque langue a son propre dossier dans `src/pages`, et chaque URL vient d'un nom de fichier. Traduire l'URL elle-même, comme `/acerca-de` en espagnol et `/en/about` en anglais, nécessite un fichier de page distinct pour chaque langue :
 
 <FileTree>
 
 - src/pages/
-  - a-propos.astro
+  - acerca-de.astro
   - en/
     - about.astro
 
@@ -36,22 +36,22 @@ Avec astro-localized-routes, vous écrivez chaque page une seule fois, avec un n
 
 ```js title="astro.config.mjs"
 localizedRoutes({
-  locales: ["fr", "en"],
-  defaultLocale: "fr",
+  locales: ["es", "en"],
+  defaultLocale: "es",
   routes: {
-    "/about": { fr: "/a-propos", en: "/about" },
-    "/blog/[slug]": { fr: "/journal/[slug]", en: "/blog/[slug]" },
+    "/about": { es: "/acerca-de", en: "/about" },
+    "/blog/[slug]": { es: "/articulos/[slug]", en: "/blog/[slug]" },
   },
 });
 ```
 
 L'intégration enregistre, pour chaque langue, une route qui pointe vers le même fichier de page :
 
-| Page                | `fr` (par défaut) | `en`              |
+| Page                | `es` (par défaut) | `en`              |
 | ------------------- | ----------------- | ----------------- |
 | `index.astro`       | `/`               | `/en`             |
-| `about.astro`       | `/a-propos`       | `/en/about`       |
-| `blog/[slug].astro` | `/journal/[slug]` | `/en/blog/[slug]` |
+| `about.astro`       | `/acerca-de`       | `/en/about`       |
+| `blog/[slug].astro` | `/articulos/[slug]` | `/en/blog/[slug]` |
 
 Chaque page lit ensuite sa langue avec [`getLocale`](/fr/reference/runtime-api/#getlocale) et affiche le bon contenu. Rien n'est généré ni copié dans votre projet.
 
@@ -66,7 +66,7 @@ Chaque page lit ensuite sa langue avec [`getLocale`](/fr/reference/runtime-api/#
 
 Cette intégration est adaptée si vos URL doivent être traduites, pour vos lecteurs ou pour les moteurs de recherche, et si vos pages partagent le même modèle dans chaque langue.
 
-Si un même chemin dans chaque langue vous convient (`/fr/about` et `/en/about`), le routage i18n intégré d'Astro suffit. Les deux ne peuvent pas être combinés : cette intégration n'utilise pas la configuration `i18n` d'Astro, donc [migrez depuis celle-ci](/fr/guides/migrating-from-astro-i18n/) si vous l'utilisez déjà.
+Si un même chemin dans chaque langue vous convient (`/es/about` et `/en/about`), le routage i18n intégré d'Astro suffit. Les deux ne peuvent pas être combinés : cette intégration n'utilise pas la configuration `i18n` d'Astro, donc [migrez depuis celle-ci](/fr/guides/migrating-from-astro-i18n/) si vous l'utilisez déjà.
 
 :::caution[Travail en cours]
 astro-localized-routes peut encore introduire des changements incompatibles d'une version à l'autre. Vos retours et vos tickets sont les bienvenus sur [GitHub](https://github.com/genzzo/astro-localized-routes/issues).

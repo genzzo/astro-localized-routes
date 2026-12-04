@@ -14,13 +14,13 @@ Remove the `i18n` option from your Astro config, and add the integration with th
 ```js title="astro.config.mjs" del={2-5} ins={7-11}
 export default defineConfig({
   i18n: {
-    locales: ["fr", "en"],
-    defaultLocale: "fr",
+    locales: ["es", "en"],
+    defaultLocale: "es",
   },
   integrations: [
     localizedRoutes({
-      locales: ["fr", "en"],
-      defaultLocale: "fr",
+      locales: ["es", "en"],
+      defaultLocale: "es",
       routes: {},
     }),
   ],
@@ -34,7 +34,7 @@ Merge the copies of each page into a single file with a language-neutral name. F
 <FileTree>
 
 - src/pages/
-  - a-propos.astro
+  - acerca-de.astro
   - en/
     - about.astro
 
@@ -57,7 +57,7 @@ Add the path of each page in each locale to [`routes`](/guides/translating-urls/
 
 ```js title="astro.config.mjs"
 routes: {
-  "/about": { fr: "/a-propos", en: "/about" },
+  "/about": { es: "/acerca-de", en: "/about" },
 },
 ```
 

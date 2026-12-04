@@ -5,9 +5,9 @@ description: Serve only the localized routes with removeOriginalPageRoutes.
 
 ## Why hide them
 
-By default, the routes Astro creates from `src/pages` are kept. With a French site where `about.astro` is served at `/a-propos`, the original `/about` route still serves the same page, and appears in your sitemap.
+By default, the routes Astro creates from `src/pages` are kept. With a Spanish site where `about.astro` is served at `/acerca-de`, the original `/about` route still serves the same page, and appears in your sitemap.
 
-This is useful when the file names of your pages are in another language than your default locale: you name the page `about.astro`, and only want `/a-propos` and `/en/about` to exist.
+This is useful when the file names of your pages are in another language than your default locale: you name the page `about.astro`, and only want `/acerca-de` and `/en/about` to exist.
 
 ## Removing the original routes
 
@@ -15,11 +15,11 @@ Enable [`removeOriginalPageRoutes`](/reference/configuration/#removeoriginalpage
 
 ```js title="astro.config.mjs" ins={8}
 localizedRoutes({
-  locales: ["fr", "en"],
-  defaultLocale: "fr",
+  locales: ["es", "en"],
+  defaultLocale: "es",
   routes: {
-    "/about": { fr: "/a-propos", en: "/about" },
-    "/blog/[slug]": { fr: "/journal/[slug]", en: "/blog/[slug]" },
+    "/about": { es: "/acerca-de", en: "/about" },
+    "/blog/[slug]": { es: "/articulos/[slug]", en: "/blog/[slug]" },
   },
   removeOriginalPageRoutes: true,
 });
@@ -29,7 +29,7 @@ localizedRoutes({
 
 - They return a 404. In a static build, their files are deleted from the output.
 - Other integrations, such as `@astrojs/sitemap`, only receive the localized routes. See [sitemap and other integrations](/guides/other-integrations/).
-- A route that a locale still uses is kept. Here, `/` stays because it's also the French home page.
+- A route that a locale still uses is kept. Here, `/` stays because it's also the Spanish home page.
 - The root error pages, `/404` and `/500`, are always kept, because Astro needs them.
 
 ## Redirecting the root path
@@ -40,7 +40,7 @@ With both [`prefixDefaultLocale`](/reference/configuration/#prefixdefaultlocale)
 import { defineMiddleware } from "astro:middleware";
 
 export const onRequest = defineMiddleware((context, next) => {
-  if (context.url.pathname === "/") return context.redirect("/fr/");
+  if (context.url.pathname === "/") return context.redirect("/es/");
   return next();
 });
 ```

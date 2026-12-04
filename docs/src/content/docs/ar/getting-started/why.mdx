@@ -7,12 +7,12 @@ import { FileTree } from "@astrojs/starlight/components";
 
 ## المشكلة
 
-يتبع نظام التوجيه متعدد اللغات (i18n) المدمج في Astro بنية مجلداتك: لكل لغة (locale) مجلدها الخاص في `src/pages`، ويُستمد كل عنوان URL من اسم ملف. أما ترجمة عنوان URL نفسه، مثل `/a-propos` بالفرنسية و`/en/about` بالإنجليزية، فتعني ملف صفحة منفصلًا لكل لغة:
+يتبع نظام التوجيه متعدد اللغات (i18n) المدمج في Astro بنية مجلداتك: لكل لغة (locale) مجلدها الخاص في `src/pages`، ويُستمد كل عنوان URL من اسم ملف. أما ترجمة عنوان URL نفسه، مثل `/acerca-de` بالإسبانية و`/en/about` بالإنجليزية، فتعني ملف صفحة منفصلًا لكل لغة:
 
 <FileTree>
 
 - src/pages/
-  - a-propos.astro
+  - acerca-de.astro
   - en/
     - about.astro
 
@@ -36,22 +36,22 @@ import { FileTree } from "@astrojs/starlight/components";
 
 ```js title="astro.config.mjs"
 localizedRoutes({
-  locales: ["fr", "en"],
-  defaultLocale: "fr",
+  locales: ["es", "en"],
+  defaultLocale: "es",
   routes: {
-    "/about": { fr: "/a-propos", en: "/about" },
-    "/blog/[slug]": { fr: "/journal/[slug]", en: "/blog/[slug]" },
+    "/about": { es: "/acerca-de", en: "/about" },
+    "/blog/[slug]": { es: "/articulos/[slug]", en: "/blog/[slug]" },
   },
 });
 ```
 
 يسجّل التكامل لكل لغة مسارًا يشير إلى ملف الصفحة نفسه:
 
-| الصفحة              | `fr` (الافتراضية) | `en`              |
+| الصفحة              | `es` (الافتراضية) | `en`              |
 | ------------------- | ----------------- | ----------------- |
 | `index.astro`       | `/`               | `/en`             |
-| `about.astro`       | `/a-propos`       | `/en/about`       |
-| `blog/[slug].astro` | `/journal/[slug]` | `/en/blog/[slug]` |
+| `about.astro`       | `/acerca-de`       | `/en/about`       |
+| `blog/[slug].astro` | `/articulos/[slug]` | `/en/blog/[slug]` |
 
 بعد ذلك، تقرأ كل صفحة لغتها عبر الدالة [`getLocale`](/ar/reference/runtime-api/#getlocale) وتعرض المحتوى المناسب. لا يُولَّد أي شيء ولا يُنسخ إلى مشروعك.
 
@@ -66,7 +66,7 @@ localizedRoutes({
 
 يناسبك هذا التكامل عندما يجب أن تكون عناوين URL مترجمة، سواء للقرّاء أو لمحركات البحث، وتتشارك صفحاتك القالب نفسه في كل اللغات.
 
-إذا كان المسار نفسه في كل اللغات مناسبًا لك (أي `/fr/about` و`/en/about`)، فنظام التوجيه متعدد اللغات المدمج في Astro يكفي. ولا يمكن الجمع بين الاثنين: لا يستخدم هذا التكامل الإعداد `i18n` في Astro، لذا [انتقل منه](/ar/guides/migrating-from-astro-i18n/) إن كنت تستخدمه بالفعل.
+إذا كان المسار نفسه في كل اللغات مناسبًا لك (أي `/es/about` و`/en/about`)، فنظام التوجيه متعدد اللغات المدمج في Astro يكفي. ولا يمكن الجمع بين الاثنين: لا يستخدم هذا التكامل الإعداد `i18n` في Astro، لذا [انتقل منه](/ar/guides/migrating-from-astro-i18n/) إن كنت تستخدمه بالفعل.
 
 :::caution[قيد التطوير]
 قد تتضمن الإصدارات القادمة من astro-localized-routes تغييرات غير متوافقة مع ما سبقها. نرحب بملاحظاتكم وبلاغاتكم على [GitHub](https://github.com/genzzo/astro-localized-routes/issues).

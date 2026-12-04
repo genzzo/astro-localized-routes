@@ -29,7 +29,7 @@ A translated URL needs its own copy of the page.
 <FileTree>
 
 - src/pages/
-  - a-propos.astro
+  - acerca-de.astro
   - en/
     - about.astro
 
@@ -51,20 +51,20 @@ One page, and a path for each locale in your config.
 
 ```js title="astro.config.mjs"
 localizedRoutes({
-  locales: ["fr", "en"],
-  defaultLocale: "fr",
+  locales: ["es", "en"],
+  defaultLocale: "es",
   routes: {
-    "/about": { fr: "/a-propos", en: "/about" },
-    "/blog/[slug]": { fr: "/journal/[slug]", en: "/blog/[slug]" },
+    "/about": { es: "/acerca-de", en: "/about" },
+    "/blog/[slug]": { es: "/articulos/[slug]", en: "/blog/[slug]" },
   },
 });
 ```
 
-| Page                | `fr` (default)    | `en`              |
+| Page                | `es` (default)    | `en`              |
 | ------------------- | ----------------- | ----------------- |
 | `index.astro`       | `/`               | `/en`             |
-| `about.astro`       | `/a-propos`       | `/en/about`       |
-| `blog/[slug].astro` | `/journal/[slug]` | `/en/blog/[slug]` |
+| `about.astro`       | `/acerca-de`       | `/en/about`       |
+| `blog/[slug].astro` | `/articulos/[slug]` | `/en/blog/[slug]` |
 
 ## Features
 

@@ -3,7 +3,7 @@ title: Créer des liens vers d'autres pages
 description: Créez des liens vers n'importe quelle page dans n'importe quelle langue avec getLocalizedPath.
 ---
 
-Le chemin d'une page dépend de la langue, donc un lien écrit à la main, comme `href="/a-propos"`, ne fonctionne que dans l'une d'elles. [`getLocalizedPath`](/fr/reference/runtime-api/#getlocalizedpath) renvoie le chemin d'une page dans la langue que vous passez :
+Le chemin d'une page dépend de la langue, donc un lien écrit à la main, comme `href="/acerca-de"`, ne fonctionne que dans l'une d'elles. [`getLocalizedPath`](/fr/reference/runtime-api/#getlocalizedpath) renvoie le chemin d'une page dans la langue que vous passez :
 
 ```astro title="src/components/Nav.astro"
 ---
@@ -18,22 +18,22 @@ const locale = getLocale(Astro);
 </nav>
 ```
 
-Avec `fr` comme langue par défaut et `"/about": { fr: "/a-propos", en: "/about" }`, les liens sont `/` et `/a-propos/` sur les pages en français, et `/en/` et `/en/about/` sur les pages en anglais.
+Avec `es` comme langue par défaut et `"/about": { es: "/acerca-de", en: "/about" }`, les liens sont `/` et `/acerca-de/` sur les pages en espagnol, et `/en/` et `/en/about/` sur les pages en anglais.
 
 ## Ce que vous pouvez passer
 
-Le premier argument indique vers quelle page créer le lien. Tous ces appels renvoient `/en/blog/mon-article/` avec `"/blog/[slug]": { fr: "/journal/[slug]", en: "/blog/[slug]" }` :
+Le premier argument indique vers quelle page créer le lien. Tous ces appels renvoient `/en/blog/mi-articulo/` avec `"/blog/[slug]": { es: "/articulos/[slug]", en: "/blog/[slug]" }` :
 
 | Vous passez                              | Exemple                                                              |
 | ---------------------------------------- | -------------------------------------------------------------------- |
-| La route de la page, comme dans `routes` | `getLocalizedPath("/blog/[slug]", "en", { slug: "mon-article" })`    |
-| L'une de ses routes localisées           | `getLocalizedPath("/journal/[slug]", "en", { slug: "mon-article" })` |
-| Un chemin de votre site                  | `getLocalizedPath("/journal/mon-article", "en")`                     |
-| Une URL                                  | `getLocalizedPath(Astro.url, "en")` sur `/journal/mon-article`       |
+| La route de la page, comme dans `routes` | `getLocalizedPath("/blog/[slug]", "en", { slug: "mi-articulo" })`    |
+| L'une de ses routes localisées           | `getLocalizedPath("/articulos/[slug]", "en", { slug: "mi-articulo" })` |
+| Un chemin de votre site                  | `getLocalizedPath("/articulos/mi-articulo", "en")`                     |
+| Une URL                                  | `getLocalizedPath(Astro.url, "en")` sur `/articulos/mi-articulo`       |
 
 Les routes et les chemins s'écrivent sans [`base`](https://docs.astro.build/fr/reference/configuration-reference/#base), comme les chemins de `routes`. Un objet `URL`, comme `Astro.url`, inclut `base`, qui est retiré pour vous. Passez une URL sous forme d'objet, et non `Astro.url.pathname`, sinon `base` est lu comme une partie du chemin.
 
-Le chemin renvoyé est prêt à être utilisé dans un lien, comme les chemins de [`getAlternates`](/fr/guides/language-switcher/#chemin-de-base-et-barres-obliques-finales) : il inclut `base`, et se termine par une barre oblique quand Astro en ajoute une à ses propres liens. La requête et le fragment d'un chemin sont conservés, donc `getLocalizedPath("/a-propos#team", "en")` renvoie `/en/about/#team`.
+Le chemin renvoyé est prêt à être utilisé dans un lien, comme les chemins de [`getAlternates`](/fr/guides/language-switcher/#chemin-de-base-et-barres-obliques-finales) : il inclut `base`, et se termine par une barre oblique quand Astro en ajoute une à ses propres liens. La requête et le fragment d'un chemin sont conservés, donc `getLocalizedPath("/acerca-de#team", "en")` renvoie `/en/about/#team`.
 
 ## Paramètres
 
@@ -46,7 +46,7 @@ getLocalizedPath("/blog/[slug]", "en", { slug: "my-article" }); // "/en/blog/my-
 Un chemin a déjà ses paramètres, et ceux que vous passez les remplacent. Utilisez cela quand un slug est traduit :
 
 ```ts
-getLocalizedPath("/journal/mon-article", "en", { slug: "my-article" }); // "/en/blog/my-article/"
+getLocalizedPath("/articulos/mi-articulo", "en", { slug: "my-article" }); // "/en/blog/my-article/"
 ```
 
 Un paramètre manquant ou `undefined` lève une erreur [`Missing parameter`](/fr/reference/errors/#missing-parameter-for-the-route), pour qu'un paramètre oublié ne produise pas un lien cassé. Un paramètre rest, comme `[...path]`, peut être omis, car il peut être vide.

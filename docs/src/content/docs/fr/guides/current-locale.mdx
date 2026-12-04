@@ -11,7 +11,7 @@ Importez [`getLocale`](/fr/reference/runtime-api/#getlocale) depuis `virtual:ast
 ---
 import { getLocale } from "virtual:astro-localized-routes";
 
-const locale = getLocale(Astro); // "fr" | "en"
+const locale = getLocale(Astro); // "es" | "en"
 ---
 
 <html lang={locale}>
@@ -47,8 +47,8 @@ export const onRequest = defineMiddleware((context, next) => {
 
 ## Comment la langue est déterminée
 
-- **Les routes localisées** renvoient leur propre langue : `/a-propos` renvoie `fr` et `/en/about` renvoie `en`. Cela inclut les pages d'erreur localisées, comme `/en/404`.
-- **Toute autre route** renvoie la langue par laquelle commence son chemin, ou la langue par défaut. Par exemple, `/en/rss.xml` servi par `src/pages/[lang]/rss.xml.ts` renvoie `en`, et `/rss.xml` renvoie `fr`.
+- **Les routes localisées** renvoient leur propre langue : `/acerca-de` renvoie `es` et `/en/about` renvoie `en`. Cela inclut les pages d'erreur localisées, comme `/en/404`.
+- **Toute autre route** renvoie la langue par laquelle commence son chemin, ou la langue par défaut. Par exemple, `/en/rss.xml` servi par `src/pages/[lang]/rss.xml.ts` renvoie `en`, et `/rss.xml` renvoie `es`.
 - **Les pages d'erreur à la racine** utilisent aussi le chemin demandé : `/en/missing` renvoie `en`, même après qu'Astro l'a réécrit en `/404`.
 - **Les îlots de serveur et les actions** renvoient la langue de la page qui les a appelés, d'après l'URL de la page que le navigateur envoie dans l'en-tête `Referer`.
 
@@ -56,7 +56,7 @@ export const onRequest = defineMiddleware((context, next) => {
 
 Quand une requête est réécrite, par Astro ou par votre propre middleware, le chemin vers lequel elle a été réécrite est prioritaire, sauf s'il ne commence pas par une langue :
 
-- `/missing` réécrit en `/fr/missing` par votre middleware renvoie `fr`.
+- `/missing` réécrit en `/es/missing` par votre middleware renvoie `es`.
 - `/en/missing` réécrit en `/404` par Astro garde `en`, car `/404` ne commence pas par une langue.
 
 Une page 404 à la racine prérendue est générée une seule fois, donc elle renvoie toujours la langue par défaut, quel que soit le chemin manquant pour lequel votre hébergeur la sert. Voir [Pages d'erreur localisées](/fr/guides/error-pages/#sortie-statique-et-serveur).

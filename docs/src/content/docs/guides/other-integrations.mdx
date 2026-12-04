@@ -22,10 +22,10 @@ export default defineConfig({
   site: "https://example.com",
   integrations: [
     localizedRoutes({
-      locales: ["fr", "en"],
-      defaultLocale: "fr",
+      locales: ["es", "en"],
+      defaultLocale: "es",
       routes: {
-        "/about": { fr: "/a-propos", en: "/about" },
+        "/about": { es: "/acerca-de", en: "/about" },
       },
       removeOriginalPageRoutes: true,
     }),
@@ -34,7 +34,7 @@ export default defineConfig({
 });
 ```
 
-The sitemap includes `/a-propos/` and `/en/about/`, but not `/about/` or `/en/404/`.
+The sitemap includes `/acerca-de/` and `/en/about/`, but not `/about/` or `/en/404/`.
 
 ## Opting an integration out
 

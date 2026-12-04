@@ -16,10 +16,10 @@ description: حدّد ما يحدث عندما لا يكون لصفحة مسار
 
 ```js title="astro.config.mjs"
 localizedRoutes({
-  locales: ["fr", "en"],
-  defaultLocale: "fr",
+  locales: ["es", "en"],
+  defaultLocale: "es",
   routes: {
-    "/about": { fr: "/a-propos", en: "/about" },
+    "/about": { es: "/acerca-de", en: "/about" },
   },
   // `/contact` has no entry, so it's served at `/contact` and `/en/contact`
   missingRouteBehavior: "use_default",
@@ -32,16 +32,16 @@ localizedRoutes({
 
 ```js title="astro.config.mjs"
 localizedRoutes({
-  locales: ["en", "fr", "de"],
-  defaultLocale: "fr",
+  locales: ["en", "es", "de"],
+  defaultLocale: "es",
   routes: {
-    "/about": { en: "/about", fr: "/a-propos", de: "/ueber-uns" },
+    "/about": { en: "/about", es: "/acerca-de", de: "/ueber-uns" },
   },
   missingRouteBehavior: (route, locale) => {
     // the blog keeps its paths in every locale
     if (route === "/blog") return "use_default";
-    // posts are only written in French
-    if (route === "/blog/[...slug]") return locale === "fr" ? "use_default" : "ignore";
+    // posts are only written in Spanish
+    if (route === "/blog/[...slug]") return locale === "es" ? "use_default" : "ignore";
     return "error";
   },
 });

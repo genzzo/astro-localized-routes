@@ -34,7 +34,7 @@ const locale = getLocale(Astro);
 
 - Les routes créées par l'intégration renvoient leur propre langue.
 - Les pages d'erreur et toute autre route renvoient la langue par laquelle commence le chemin demandé (par exemple, `en` pour `/en/missing` ou `/en/feed.xml`), ou la langue par défaut.
-- Après une réécriture, le chemin vers lequel la requête a été réécrite est prioritaire, sauf s'il ne commence pas par une langue : `/missing` réécrit en `/fr/missing` renvoie `fr`, et `/en/missing` réécrit en `/404` renvoie `en`.
+- Après une réécriture, le chemin vers lequel la requête a été réécrite est prioritaire, sauf s'il ne commence pas par une langue : `/missing` réécrit en `/es/missing` renvoie `es`, et `/en/missing` réécrit en `/404` renvoie `en`.
 - Les îlots de serveur et les actions renvoient la langue de la page qui les a appelés, d'après l'en-tête `Referer` que le navigateur envoie.
 
 Voir [Lire la langue actuelle](/fr/guides/current-locale/).
@@ -75,12 +75,12 @@ const locale = getLocale(Astro);
 ---
 
 <a href={getLocalizedPath("/about", locale)}>About</a>
-<a href={getLocalizedPath("/blog/[slug]", locale, { slug: "mon-article" })}>
-  Mon article
+<a href={getLocalizedPath("/blog/[slug]", locale, { slug: "mi-articulo" })}>
+  Mi artículo
 </a>
 ```
 
-- `pathOrRoute` est la route de la page comme dans `routes` (`/blog/[slug]`), l'une de ses routes localisées (`/journal/[slug]`), un chemin de votre site (`/journal/mon-article`), ou une `URL` comme `Astro.url`. Les routes et les chemins s'écrivent sans `base`, une `URL` l'inclut.
+- `pathOrRoute` est la route de la page comme dans `routes` (`/blog/[slug]`), l'une de ses routes localisées (`/articulos/[slug]`), un chemin de votre site (`/articulos/mi-articulo`), ou une `URL` comme `Astro.url`. Les routes et les chemins s'écrivent sans `base`, une `URL` l'inclut.
 - `params` remplit les paramètres d'une route, et remplace ceux lus dans un chemin. Un paramètre manquant ou `undefined` lève une [erreur](/fr/reference/errors/#missing-parameter-for-the-route), sauf un paramètre rest, qui peut être vide.
 - Les chemins incluent `base`, se terminent par une barre oblique quand Astro en ajoute une à ses propres liens, et conservent la requête et le fragment du chemin que vous passez.
 - Renvoie `undefined` quand le chemin n'est pas servi par une page localisée, quand la page n'a pas de chemin dans cette langue, quand un paramètre de la route est défini sur `null`, ou quand la langue ne fait pas partie de vos `locales`.
@@ -101,12 +101,12 @@ Le `defaultLocale` de votre configuration.
 
 ## `Locale`
 
-**Type :** `"fr" | "en"`, d'après votre configuration
+**Type :** `"es" | "en"`, d'après votre configuration
 
 L'union de vos langues, par exemple pour typer un dictionnaire :
 
 ```ts
 import type { Locale } from "virtual:astro-localized-routes";
 
-const labels: Record<Locale, string> = { fr: "Français", en: "English" };
+const labels: Record<Locale, string> = { es: "Español", en: "English" };
 ```

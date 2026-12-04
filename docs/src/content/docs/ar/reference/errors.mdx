@@ -8,7 +8,7 @@ description: معنى كل خطأ يرميه astro-localized-routes، وكيفي
 ## Default locale must be one of the locales
 
 ```
-Default locale "de" must be one of the locales: ["fr","en"]
+Default locale "de" must be one of the locales: ["es","en"]
 ```
 
 القيمة [`defaultLocale`](/ar/reference/configuration/#defaultlocale) ليست ضمن [`locales`](/ar/reference/configuration/#locales). أضفها إلى `locales`، أو اختر إحدى قيمها.
@@ -23,7 +23,7 @@ Missing route for pattern: /about, locale: en
 
 ```js
 routes: {
-  "/about": { fr: "/a-propos", en: "/about" },
+  "/about": { es: "/acerca-de", en: "/about" },
 },
 ```
 
@@ -40,23 +40,23 @@ Invalid missingRouteBehavior: skip
 ## Localized pattern conflict
 
 ```
-Localized pattern conflict: pattern "/blog" for file "about.astro" and locale "fr" conflicts with existing pattern "/blog" for file "blog.astro"
+Localized pattern conflict: pattern "/blog" for file "about.astro" and locale "es" conflicts with existing pattern "/blog" for file "blog.astro"
 ```
 
-مسار مترجم مستخدم بالفعل من قِبل صفحة أخرى، أو من قِبل لغة أخرى. تُقارن المسارات حسب بنيتها، لذا يتعارض `/journal/[slug]` و`/journal/[id]` أيضًا. امنح أحدهما مسارًا آخر.
+مسار مترجم مستخدم بالفعل من قِبل صفحة أخرى، أو من قِبل لغة أخرى. تُقارن المسارات حسب بنيتها، لذا يتعارض `/articulos/[slug]` و`/articulos/[id]` أيضًا. امنح أحدهما مسارًا آخر.
 
 يحدث هذا أيضًا عندما يحتوي مشروعك على صفحة في مسار صفحة خطأ مترجمة، مثل `src/pages/en/404.astro`. اضبط [`errorPages: []`](/ar/guides/error-pages/) لاستخدام صفحاتك الخاصة.
 
 ```
-Localized pattern conflict: pattern "/fr/x" for file "fr/x.astro" and locale "fr" is already used by locale "en"
+Localized pattern conflict: pattern "/es/x" for file "es/x.astro" and locale "es" is already used by locale "en"
 ```
 
-لا يمكن للمسار أن يقدّم إلا لغة واحدة. يحدث هذا عندما تنتهي لغتان لصفحة ما عند المسار الأصلي للصفحة نفسها. على سبيل المثال، مع `locales: ["en", "fr"]` و`defaultLocale: "en"`، تُقدَّم الصفحة `src/pages/fr/x.astro` مع `"/fr/x": { en: "/fr/x", fr: "/x" }` على `/fr/x` بالإنجليزية، وعلى `/fr` + `/x` بالفرنسية. امنح الصفحة مسارًا آخر في إحدى اللغتين.
+لا يمكن للمسار أن يقدّم إلا لغة واحدة. يحدث هذا عندما تنتهي لغتان لصفحة ما عند المسار الأصلي للصفحة نفسها. على سبيل المثال، مع `locales: ["en", "es"]` و`defaultLocale: "en"`، تُقدَّم الصفحة `src/pages/es/x.astro` مع `"/es/x": { en: "/es/x", es: "/x" }` على `/es/x` بالإنجليزية، وعلى `/es` + `/x` بالإسبانية. امنح الصفحة مسارًا آخر في إحدى اللغتين.
 
 ## Localized patterns are not allowed to use error page paths
 
 ```
-Localized patterns are not allowed to use error page paths: pattern "/404" for file "missing.astro" and locale "fr"
+Localized patterns are not allowed to use error page paths: pattern "/404" for file "missing.astro" and locale "es"
 ```
 
 رُبطت صفحة بالمسار `/404` أو `/500`، وهما محجوزان [لصفحات الخطأ](/ar/guides/error-pages/). استخدم مسارًا آخر.
@@ -64,10 +64,10 @@ Localized patterns are not allowed to use error page paths: pattern "/404" for f
 ## Localized patterns must use the same parameters as their page
 
 ```
-Localized patterns must use the same parameters as their page: pattern "/journal/[titre]" for file "blog/[slug].astro" and locale "fr" doesn't match "/blog/[slug]"
+Localized patterns must use the same parameters as their page: pattern "/articulos/[titulo]" for file "blog/[slug].astro" and locale "es" doesn't match "/blog/[slug]"
 ```
 
-أحد المسارات يعيد تسمية معامل، أو يضيف معاملًا، أو يحذفه. احتفظ بمعاملات الصفحة، بأي ترتيب: مثل `/journal/[slug]` للمسار `/blog/[slug]`. ويجب أن يبقى معامل rest مثل `[...slug]` معامل rest.
+أحد المسارات يعيد تسمية معامل، أو يضيف معاملًا، أو يحذفه. احتفظ بمعاملات الصفحة، بأي ترتيب: مثل `/articulos/[slug]` للمسار `/blog/[slug]`. ويجب أن يبقى معامل rest مثل `[...slug]` معامل rest.
 
 ## Duplicate routes for page
 
@@ -80,7 +80,7 @@ Duplicate routes for page "/about": "/about" and "/about/"
 ## Missing parameter for the route
 
 ```
-Missing parameter "slug" for the route "/journal/[slug]"
+Missing parameter "slug" for the route "/articulos/[slug]"
 ```
 
 يُرمى هذا الخطأ أثناء تصيير الصفحة، لا عند بدء تشغيل Astro:

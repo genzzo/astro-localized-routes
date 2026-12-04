@@ -17,21 +17,21 @@ description: اربط كل صفحة بمسار لكل لغة باستخدام ا
 
 ```js title="astro.config.mjs"
 localizedRoutes({
-  locales: ["fr", "en", "de"],
-  defaultLocale: "fr",
+  locales: ["es", "en", "de"],
+  defaultLocale: "es",
   routes: {
-    "/about": { fr: "/a-propos", en: "/about", de: "/ueber-uns" },
-    "/blog": { fr: "/journal", en: "/blog", de: "/blog" },
+    "/about": { es: "/acerca-de", en: "/about", de: "/ueber-uns" },
+    "/blog": { es: "/articulos", en: "/blog", de: "/blog" },
   },
 });
 ```
 
 تُقدَّم اللغة الافتراضية على مسارها كما هو، وكل لغة أخرى تحت بادئتها:
 
-| الصفحة             | `fr` (الافتراضية) | `en`        | `de`            |
+| الصفحة             | `es` (الافتراضية) | `en`        | `de`            |
 | ------------------ | ----------------- | ----------- | --------------- |
-| `about.astro`      | `/a-propos`       | `/en/about` | `/de/ueber-uns` |
-| `blog/index.astro` | `/journal`        | `/en/blog`  | `/de/blog`      |
+| `about.astro`      | `/acerca-de`       | `/en/about` | `/de/ueber-uns` |
+| `blog/index.astro` | `/articulos`        | `/en/blog`  | `/de/blog`      |
 
 تحتاج كل صفحة إلى مسار لكل لغة. وعند غياب أحدها، يفشل البناء افتراضيًا؛ راجع [الترجمات المفقودة](/ar/guides/missing-translations/) لتغيير ذلك.
 
@@ -43,17 +43,17 @@ localizedRoutes({
 
 ```js title="astro.config.mjs"
 routes: {
-  "/blog/[slug]": { fr: "/journal/[slug]", en: "/blog/[slug]" },
-  "/docs/[...path]": { fr: "/documentation/[...path]", en: "/docs/[...path]" },
+  "/blog/[slug]": { es: "/articulos/[slug]", en: "/blog/[slug]" },
+  "/docs/[...path]": { es: "/documentacion/[...path]", en: "/docs/[...path]" },
 },
 ```
 
-تحتفظ المعاملات بأسمائها، لأن صفحتك تقرأها بأسمائها، ويجب أن يبقى معامل rest مثل `[...path]` معامل rest. فاستخدام `/journal/[titre]` للمسار `/blog/[slug]` يُعدّ [خطأً](/ar/reference/errors/#localized-patterns-must-use-the-same-parameters-as-their-page).
+تحتفظ المعاملات بأسمائها، لأن صفحتك تقرأها بأسمائها، ويجب أن يبقى معامل rest مثل `[...path]` معامل rest. فاستخدام `/articulos/[titulo]` للمسار `/blog/[slug]` يُعدّ [خطأً](/ar/reference/errors/#localized-patterns-must-use-the-same-parameters-as-their-page).
 
-قيم المعاملات هي نفسها في كل اللغات: يعرض `/journal/mon-article` و`/en/blog/mon-article` الصفحة نفسها، مع ضبط `slug` على `mon-article`. وفي البناء الثابت، تُنفَّذ الدالة `getStaticPaths` لكل مسار مترجم، وتُرجع المسارات نفسها لها جميعًا.
+قيم المعاملات هي نفسها في كل اللغات: يعرض `/articulos/mi-articulo` و`/en/blog/mi-articulo` الصفحة نفسها، مع ضبط `slug` على `mi-articulo`. وفي البناء الثابت، تُنفَّذ الدالة `getStaticPaths` لكل مسار مترجم، وتُرجع المسارات نفسها لها جميعًا.
 
 :::note
-لا يترجم التوجيه قيم المعاملات، مثل `/journal/mon-article` و`/en/blog/my-article`. للربط بمُدخل تختلف قيمة slug الخاصة به في كل لغة، مرّر قيمة slug إلى [`getLocalizedPath`](/ar/guides/linking-to-pages/#المعاملات).
+لا يترجم التوجيه قيم المعاملات، مثل `/articulos/mi-articulo` و`/en/blog/my-article`. للربط بمُدخل تختلف قيمة slug الخاصة به في كل لغة، مرّر قيمة slug إلى [`getLocalizedPath`](/ar/guides/linking-to-pages/#المعاملات).
 :::
 
 ## الصفحة الرئيسية
@@ -62,7 +62,7 @@ routes: {
 
 ```js title="astro.config.mjs"
 routes: {
-  "/": { fr: "/", en: "/home" },
+  "/": { es: "/", en: "/home" },
 },
 ```
 
@@ -72,22 +72,22 @@ routes: {
 
 ```js title="astro.config.mjs" ins={4}
 localizedRoutes({
-  locales: ["fr", "en"],
-  defaultLocale: "fr",
+  locales: ["es", "en"],
+  defaultLocale: "es",
   prefixDefaultLocale: true,
   routes: {
-    "/about": { fr: "/a-propos", en: "/about" },
+    "/about": { es: "/acerca-de", en: "/about" },
   },
 });
 ```
 
-| الصفحة        | `fr` (الافتراضية) | `en`        |
+| الصفحة        | `es` (الافتراضية) | `en`        |
 | ------------- | ----------------- | ----------- |
-| `index.astro` | `/fr`             | `/en`       |
-| `about.astro` | `/fr/a-propos`    | `/en/about` |
+| `index.astro` | `/es`             | `/en`       |
+| `about.astro` | `/es/acerca-de`    | `/en/about` |
 
 لا تزال المسارات الأصلية، `/` و`/about`، تُقدَّم. لإزالتها، وإعادة توجيه `/` إلى لغة ما، راجع [إخفاء المسارات الأصلية](/ar/guides/hiding-original-routes/).
 
 ## التعارضات
 
-لا يمكن أن يكون المسار المترجم مسارًا تستخدمه بالفعل صفحة أخرى أو لغة أخرى. على سبيل المثال، يفشل ربط `/about` بالمسار `/blog` بالفرنسية إذا كان `src/pages/blog.astro` موجودًا. كما تحتفظ صفحات الخطأ بمساراتها الخاصة: لا يمكن ربط أي صفحة بالمسار `/404` أو `/500`. راجع [رسائل الخطأ](/ar/reference/errors/) لكل حالة.
+لا يمكن أن يكون المسار المترجم مسارًا تستخدمه بالفعل صفحة أخرى أو لغة أخرى. على سبيل المثال، يفشل ربط `/about` بالمسار `/blog` بالإسبانية إذا كان `src/pages/blog.astro` موجودًا. كما تحتفظ صفحات الخطأ بمساراتها الخاصة: لا يمكن ربط أي صفحة بالمسار `/404` أو `/500`. راجع [رسائل الخطأ](/ar/reference/errors/) لكل حالة.
