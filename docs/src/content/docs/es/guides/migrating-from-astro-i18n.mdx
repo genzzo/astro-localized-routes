@@ -1,0 +1,89 @@
+---
+title: Migrar desde el i18n de Astro
+description: Pasa un sitio del routing i18n integrado de Astro a astro-localized-routes.
+---
+
+import { FileTree } from "@astrojs/starlight/components";
+
+astro-localized-routes reemplaza el routing i18n integrado de Astro: los dos no se pueden usar juntos.
+
+## Reemplazar la configuración i18n
+
+Elimina la opción `i18n` de tu configuración de Astro, y añade la integración con los mismos idiomas:
+
+```js title="astro.config.mjs" del={2-5} ins={7-11}
+export default defineConfig({
+  i18n: {
+    locales: ["es", "en"],
+    defaultLocale: "es",
+  },
+  integrations: [
+    localizedRoutes({
+      locales: ["es", "en"],
+      defaultLocale: "es",
+      routes: {},
+    }),
+  ],
+});
+```
+
+## Fusionar las copias de cada página
+
+Fusiona las copias de cada página en un solo archivo con un nombre independiente del idioma. Por ejemplo, estas dos páginas:
+
+<FileTree>
+
+- src/pages/
+  - acerca-de.astro
+  - en/
+    - about.astro
+
+</FileTree>
+
+se convierten en una sola página:
+
+<FileTree>
+
+- src/pages/
+  - about.astro
+
+</FileTree>
+
+Mueve el texto que difiere entre ellas a un diccionario o a una colección de contenido, y selecciónalo con el idioma actual.
+
+## Añadir el path de cada página
+
+Añade el path de cada página en cada idioma a [`routes`](/es/guides/translating-urls/):
+
+```js title="astro.config.mjs"
+routes: {
+  "/about": { es: "/acerca-de", en: "/about" },
+},
+```
+
+## Reemplazar Astro.currentLocale
+
+`Astro.currentLocale` ahora es `undefined`. Usa [`getLocale`](/es/guides/current-locale/) en su lugar:
+
+```astro del={2} ins={3-4}
+---
+const locale = Astro.currentLocale;
+import { getLocale } from "virtual:astro-localized-routes";
+const locale = getLocale(Astro);
+---
+```
+
+## Reemplazar las funciones auxiliares de astro:i18n
+
+Las funciones auxiliares de `astro:i18n` ya no se pueden usar:
+
+- Para enlaces a la página actual en otros idiomas, como `getRelativeLocaleUrl(locale, Astro.url.pathname)`, usa [`getAlternates`](/es/guides/language-switcher/).
+- Para enlaces a otras páginas, como `getRelativeLocaleUrl(locale, "about")`, usa [`getLocalizedPath`](/es/guides/linking-to-pages/), que también traduce el path: `getLocalizedPath("/about", locale)`.
+
+## Lo que no tiene equivalente
+
+Algunas opciones del routing i18n de Astro no están disponibles:
+
+- `fallback`: usa [`missingRouteBehavior`](/es/guides/missing-translations/) para decidir qué pasa cuando falta una página en un idioma.
+- `routing.redirectToDefaultLocale`: redirige `/` [en tu propio middleware](/es/guides/hiding-original-routes/).
+- `domains`: cada idioma se sirve bajo un prefijo de path.

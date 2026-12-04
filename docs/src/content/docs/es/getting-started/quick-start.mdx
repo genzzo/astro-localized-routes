@@ -1,0 +1,87 @@
+---
+title: Inicio rápido
+description: Crea un sitio en español e inglés con URLs traducidas en cinco minutos.
+---
+
+import { Steps } from "@astrojs/starlight/components";
+
+Esta guía crea un sitio pequeño en español e inglés, con el español como idioma por defecto.
+
+<Steps>
+
+1. [Instala la integración](/es/getting-started/installation/) y luego configura tus idiomas y el path de cada página:
+
+   ```js title="astro.config.mjs"
+   import { defineConfig } from "astro/config";
+   import localizedRoutes from "astro-localized-routes";
+
+   export default defineConfig({
+     integrations: [
+       localizedRoutes({
+         locales: ["es", "en"],
+         defaultLocale: "es",
+         routes: {
+           "/about": { es: "/acerca-de", en: "/about" },
+         },
+       }),
+     ],
+   });
+   ```
+
+   La página de inicio no necesita una entrada: `/` se sirve en `/` para cada idioma, es decir, `/` en español y `/en` en inglés.
+
+2. Crea tus páginas en `src/pages` como siempre: `index.astro` y `about.astro`, con un layout en `src/layouts/Layout.astro`. Ponles el nombre que quieras, las URLs salen de tu configuración.
+
+3. Lee el idioma actual en tu layout para definir el idioma de la página:
+
+   ```astro title="src/layouts/Layout.astro"
+   ---
+   import { getLocale } from "virtual:astro-localized-routes";
+
+   const locale = getLocale(Astro);
+   ---
+
+   <html lang={locale}>
+     <body>
+       <slot />
+     </body>
+   </html>
+   ```
+
+4. Renderiza el contenido de cada página en el idioma actual. Un pequeño diccionario basta para empezar:
+
+   ```astro title="src/pages/about.astro"
+   ---
+   import { getLocale } from "virtual:astro-localized-routes";
+   import Layout from "../layouts/Layout.astro";
+
+   const content = {
+     es: { title: "Acerca de", text: "¡Hola!" },
+     en: { title: "About", text: "Hello!" },
+   };
+   const { title, text } = content[getLocale(Astro)];
+   ---
+
+   <Layout>
+     <h1>{title}</h1>
+     <p>{text}</p>
+   </Layout>
+   ```
+
+5. Inicia el servidor de desarrollo con `astro dev` y visita tus páginas:
+
+   | Página        | `es`        | `en`        |
+   | ------------- | ----------- | ----------- |
+   | `index.astro` | `/`         | `/en`       |
+   | `about.astro` | `/acerca-de` | `/en/about` |
+
+   La ruta original `/about` también sigue funcionando. Para servir solo las rutas localizadas, consulta [Ocultar las rutas originales](/es/guides/hiding-original-routes/).
+
+</Steps>
+
+## Siguientes pasos
+
+- [Traduce las URLs](/es/guides/translating-urls/) de rutas dinámicas como `/blog/[slug]`.
+- [Enlaza a otras páginas](/es/guides/linking-to-pages/) en el idioma actual.
+- Añade un [selector de idioma](/es/guides/language-switcher/) y enlaces `hreflang`.
+- Dale a cada idioma sus propias [páginas de error](/es/guides/error-pages/).

@@ -1,0 +1,89 @@
+---
+title: Mensajes de error
+description: Qué significa cada error que lanza astro-localized-routes, y cómo corregirlo.
+---
+
+La integración comprueba tu configuración cuando Astro arranca, y se detiene con uno de estos errores cuando algo está mal.
+
+## Default locale must be one of the locales
+
+```
+Default locale "de" must be one of the locales: ["es","en"]
+```
+
+[`defaultLocale`](/es/reference/configuration/#defaultlocale) no está en [`locales`](/es/reference/configuration/#locales). Añádelo a `locales`, o elige uno de ellos.
+
+## Missing route for pattern
+
+```
+Missing route for pattern: /about, locale: en
+```
+
+Una página no tiene path para un idioma en [`routes`](/es/reference/configuration/#routes). Añade el path que falta:
+
+```js
+routes: {
+  "/about": { es: "/acerca-de", en: "/about" },
+},
+```
+
+O elige otro [`missingRouteBehavior`](/es/guides/missing-translations/). Con `"warn"`, el mismo mensaje se registra como advertencia.
+
+## Invalid missingRouteBehavior
+
+```
+Invalid missingRouteBehavior: skip
+```
+
+La función que se pasó a [`missingRouteBehavior`](/es/reference/configuration/#missingroutebehavior) devolvió un valor que no es `"error"`, `"warn"`, `"ignore"` ni `"use_default"`.
+
+## Localized pattern conflict
+
+```
+Localized pattern conflict: pattern "/blog" for file "about.astro" and locale "es" conflicts with existing pattern "/blog" for file "blog.astro"
+```
+
+Un path localizado ya lo usa otra página, u otro idioma. Los paths se comparan por su forma, así que `/articulos/[slug]` y `/articulos/[id]` también entran en conflicto. Da otro path a uno de ellos.
+
+Esto también pasa cuando tu proyecto tiene una página en el path de una página de error localizada, como `src/pages/en/404.astro`. Define [`errorPages: []`](/es/guides/error-pages/) para usar tus propias páginas.
+
+```
+Localized pattern conflict: pattern "/es/x" for file "es/x.astro" and locale "es" is already used by locale "en"
+```
+
+Una ruta solo puede servir un idioma. Esto pasa cuando dos idiomas de una página acaban en el path propio de la página. Por ejemplo, con `locales: ["en", "es"]` y `defaultLocale: "en"`, `src/pages/es/x.astro` con `"/es/x": { en: "/es/x", es: "/x" }` se sirve en `/es/x` en inglés, y en `/es` + `/x` en español. Da a la página otro path en uno de los idiomas.
+
+## Localized patterns are not allowed to use error page paths
+
+```
+Localized patterns are not allowed to use error page paths: pattern "/404" for file "missing.astro" and locale "es"
+```
+
+Una página está asignada a `/404` o `/500`, que están reservados para las [páginas de error](/es/guides/error-pages/). Usa otro path.
+
+## Localized patterns must use the same parameters as their page
+
+```
+Localized patterns must use the same parameters as their page: pattern "/articulos/[titulo]" for file "blog/[slug].astro" and locale "es" doesn't match "/blog/[slug]"
+```
+
+Un path renombra, añade o quita un parámetro. Conserva los parámetros de la página, en cualquier orden: `/articulos/[slug]` para `/blog/[slug]`. Un parámetro rest como `[...slug]` debe seguir siendo un parámetro rest.
+
+## Duplicate routes for page
+
+```
+Duplicate routes for page "/about": "/about" and "/about/"
+```
+
+La misma página está configurada dos veces en [`routes`](/es/reference/configuration/#routes). Las barras finales y las barras dobles se ignoran, así que `/about` y `/about/` son la misma página. Conserva una sola entrada.
+
+## Missing parameter for the route
+
+```
+Missing parameter "slug" for the route "/articulos/[slug]"
+```
+
+Este error se lanza mientras se renderiza una página, no cuando Astro arranca:
+
+- Por [`getAlternates`](/es/reference/runtime-api/#getalternates), cuando al contexto que recibe le falta un parámetro de la ruta. Pasa `Astro`, o el contexto completo de un endpoint o middleware, en lugar de un objeto que construyas tú mismo.
+- Por [`getLocalizedPath`](/es/reference/runtime-api/#getlocalizedpath), cuando pasas una ruta sin valor para uno de sus parámetros, o con `undefined`. Pasa el parámetro, o asígnale `null` para obtener `undefined` cuando la página no existe en ese idioma. Consulta [Páginas que no existen en todos los idiomas](/es/guides/linking-to-pages/#páginas-que-no-existen-en-todos-los-idiomas).

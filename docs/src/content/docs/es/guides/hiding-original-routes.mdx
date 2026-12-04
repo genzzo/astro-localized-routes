@@ -1,0 +1,52 @@
+---
+title: Ocultar las rutas originales
+description: Sirve solo las rutas localizadas con removeOriginalPageRoutes.
+---
+
+## Por qué ocultarlas
+
+Por defecto, las rutas que Astro crea a partir de `src/pages` se conservan. En un sitio en español donde `about.astro` se sirve en `/acerca-de`, la ruta original `/about` sigue sirviendo la misma página, y aparece en tu sitemap.
+
+Esto es útil cuando los nombres de archivo de tus páginas están en un idioma distinto de tu idioma por defecto: nombras la página `about.astro`, y solo quieres que existan `/acerca-de` y `/en/about`.
+
+## Eliminar las rutas originales
+
+Activa [`removeOriginalPageRoutes`](/es/reference/configuration/#removeoriginalpageroutes):
+
+```js title="astro.config.mjs" ins={8}
+localizedRoutes({
+  locales: ["es", "en"],
+  defaultLocale: "es",
+  routes: {
+    "/about": { es: "/acerca-de", en: "/about" },
+    "/blog/[slug]": { es: "/articulos/[slug]", en: "/blog/[slug]" },
+  },
+  removeOriginalPageRoutes: true,
+});
+```
+
+## Qué pasa con las rutas originales
+
+- Devuelven un 404. En un build estático, sus archivos se eliminan de la salida.
+- Las demás integraciones, como `@astrojs/sitemap`, solo reciben las rutas localizadas. Consulta [Sitemap y otras integraciones](/es/guides/other-integrations/).
+- Una ruta que un idioma todavía usa se conserva. Aquí, `/` se queda porque también es la página de inicio en español.
+- Las páginas de error de la raíz, `/404` y `/500`, siempre se conservan, porque Astro las necesita.
+
+## Redirigir el path raíz
+
+Con [`prefixDefaultLocale`](/es/reference/configuration/#prefixdefaultlocale) y `removeOriginalPageRoutes` activados a la vez, no se sirve nada en `/`. Redirígelo en tu propio middleware, que se ejecuta antes que el de la integración:
+
+```ts title="src/middleware.ts"
+import { defineMiddleware } from "astro:middleware";
+
+export const onRequest = defineMiddleware((context, next) => {
+  if (context.url.pathname === "/") return context.redirect("/es/");
+  return next();
+});
+```
+
+Esto funciona en desarrollo y para las páginas renderizadas bajo demanda.
+
+## Hosts estáticos
+
+Un sitio estático no tiene middleware una vez desplegado. Los archivos de las rutas originales se eliminan del build, así que tu host devuelve su página 404 para ellas. Para redirigir `/` a un idioma, configura la redirección en tu host o CDN.

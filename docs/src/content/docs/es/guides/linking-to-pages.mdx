@@ -1,0 +1,84 @@
+---
+title: Enlazar a otras páginas
+description: Crea enlaces a cualquier página en cualquier idioma con getLocalizedPath.
+---
+
+El path de una página depende del idioma, así que un enlace escrito a mano, como `href="/acerca-de"`, solo funciona en uno de ellos. [`getLocalizedPath`](/es/reference/runtime-api/#getlocalizedpath) devuelve el path de una página en el idioma que le pases:
+
+```astro title="src/components/Nav.astro"
+---
+import { getLocale, getLocalizedPath } from "virtual:astro-localized-routes";
+
+const locale = getLocale(Astro);
+---
+
+<nav>
+  <a href={getLocalizedPath("/", locale)}>Home</a>
+  <a href={getLocalizedPath("/about", locale)}>About</a>
+</nav>
+```
+
+Con `es` como idioma por defecto y `"/about": { es: "/acerca-de", en: "/about" }`, los enlaces son `/` y `/acerca-de/` en las páginas en español, y `/en/` y `/en/about/` en las páginas en inglés.
+
+## Qué puedes pasar
+
+El primer argumento indica a qué página enlazar. Todas estas llamadas devuelven `/en/blog/mi-articulo/` con `"/blog/[slug]": { es: "/articulos/[slug]", en: "/blog/[slug]" }`:
+
+| Pasas                                  | Ejemplo                                                              |
+| -------------------------------------- | -------------------------------------------------------------------- |
+| La ruta de la página, como en `routes` | `getLocalizedPath("/blog/[slug]", "en", { slug: "mi-articulo" })`    |
+| Una de sus rutas localizadas           | `getLocalizedPath("/articulos/[slug]", "en", { slug: "mi-articulo" })` |
+| Un path de tu sitio                    | `getLocalizedPath("/articulos/mi-articulo", "en")`                     |
+| Una URL                                | `getLocalizedPath(Astro.url, "en")` en `/articulos/mi-articulo`        |
+
+Las rutas y los paths se escriben sin [`base`](https://docs.astro.build/es/reference/configuration-reference/#base), como los paths de `routes`. Un objeto `URL`, como `Astro.url`, incluye `base`, que se elimina por ti. Pasa una URL como objeto, no como `Astro.url.pathname`; de lo contrario, `base` se lee como parte del path.
+
+El path devuelto está listo para usarse en un enlace, como los paths de [`getAlternates`](/es/guides/language-switcher/#path-base-y-barras-finales): incluye `base` y termina con una barra cuando Astro añade una a sus propios enlaces. La query y el hash de un path se conservan, así que `getLocalizedPath("/acerca-de#team", "en")` devuelve `/en/about/#team`.
+
+## Parámetros
+
+El tercer argumento rellena los parámetros de una ruta:
+
+```ts
+getLocalizedPath("/blog/[slug]", "en", { slug: "my-article" }); // "/en/blog/my-article/"
+```
+
+Un path ya tiene sus parámetros, y los que pasas los reemplazan. Usa esto cuando un slug está traducido:
+
+```ts
+getLocalizedPath("/articulos/mi-articulo", "en", { slug: "my-article" }); // "/en/blog/my-article/"
+```
+
+Un parámetro que falta o es `undefined` lanza un error [`Missing parameter`](/es/reference/errors/#missing-parameter-for-the-route), para que un parámetro olvidado no produzca un enlace roto. Un parámetro rest, como `[...path]`, se puede omitir, ya que puede estar vacío.
+
+## Páginas que no existen en todos los idiomas
+
+Cuando una entrada no está traducida, establece su parámetro en `null`. `getLocalizedPath` devuelve entonces `undefined` en lugar de lanzar un error, y puedes omitir el enlace:
+
+```astro title="src/pages/blog/[slug].astro"
+---
+import { getLocalizedPath } from "virtual:astro-localized-routes";
+
+const { post } = Astro.props;
+// `post.data.translations` is `{ en?: string }`, the slug of the English version if there is one
+const english = getLocalizedPath("/blog/[slug]", "en", {
+  slug: post.data.translations.en ?? null,
+});
+---
+
+{english && <a href={english}>Read in English</a>}
+```
+
+## Cuándo devuelve `undefined`
+
+Comprueba el resultado antes de usarlo cuando la página podría no existir. `getLocalizedPath` devuelve `undefined` cuando:
+
+- el path no lo sirve una página localizada, por ejemplo un endpoint como `/rss.xml`, una página de error o una errata,
+- la página no tiene path en ese idioma, por ejemplo con [`missingRouteBehavior: "ignore"`](/es/guides/missing-translations/),
+- un parámetro de la ruta está establecido en `null`,
+- el idioma no es uno de tus `locales`, por ejemplo un valor leído de un parámetro de query.
+
+## `getLocalizedPath` o `getAlternates`
+
+- Para enlazar a la **página actual** en cada idioma, para un selector de idioma o enlaces `hreflang`, usa [`getAlternates`](/es/guides/language-switcher/). No necesita más argumentos que `Astro`.
+- Para enlazar a **otra página**, o a la página actual cuando su slug está traducido, usa `getLocalizedPath`.

@@ -1,0 +1,93 @@
+---
+title: Traducir las URL de las páginas
+description: Asigna a cada página un path para cada idioma con la opción routes.
+---
+
+## El mapa de rutas
+
+La opción [`routes`](/es/reference/configuration/#routes) asigna a cada página su path en cada idioma. Las claves son las rutas de tus páginas, tal como Astro las construye a partir de `src/pages`:
+
+| Archivo                       | Ruta           |
+| ----------------------------- | -------------- |
+| `src/pages/about.astro`       | `/about`       |
+| `src/pages/blog/index.astro`  | `/blog`        |
+| `src/pages/blog/[slug].astro` | `/blog/[slug]` |
+
+Los valores son los paths para cada idioma, sin el prefijo de idioma:
+
+```js title="astro.config.mjs"
+localizedRoutes({
+  locales: ["es", "en", "de"],
+  defaultLocale: "es",
+  routes: {
+    "/about": { es: "/acerca-de", en: "/about", de: "/ueber-uns" },
+    "/blog": { es: "/articulos", en: "/blog", de: "/blog" },
+  },
+});
+```
+
+El idioma por defecto se sirve en su path tal cual, y cada uno de los demás idiomas bajo su prefijo:
+
+| Página             | `es` (por defecto) | `en`        | `de`            |
+| ------------------ | ------------------ | ----------- | --------------- |
+| `about.astro`      | `/acerca-de`        | `/en/about` | `/de/ueber-uns` |
+| `blog/index.astro` | `/articulos`         | `/en/blog`  | `/de/blog`      |
+
+Cada página necesita un path para cada idioma. Cuando falta uno, el build falla por defecto; consulta [traducciones faltantes](/es/guides/missing-translations/) para cambiarlo.
+
+Las barras finales y las barras dobles se ignoran, así que `/about/` es lo mismo que `/about`. Configurar la misma página dos veces, por ejemplo como `/about` y `/about/`, es un error.
+
+## Rutas dinámicas y parámetros
+
+Las rutas dinámicas se traducen de la misma manera. Un path debe usar los mismos parámetros que su página:
+
+```js title="astro.config.mjs"
+routes: {
+  "/blog/[slug]": { es: "/articulos/[slug]", en: "/blog/[slug]" },
+  "/docs/[...path]": { es: "/documentacion/[...path]", en: "/docs/[...path]" },
+},
+```
+
+Los parámetros conservan sus nombres, porque tu página los lee por su nombre, y un parámetro rest como `[...path]` debe seguir siendo un parámetro rest. `/articulos/[titulo]` para `/blog/[slug]` es un [error](/es/reference/errors/#localized-patterns-must-use-the-same-parameters-as-their-page).
+
+Los valores de los parámetros son los mismos en todos los idiomas: `/articulos/mi-articulo` y `/en/blog/mi-articulo` renderizan la misma página con `slug` establecido en `mi-articulo`. En un build estático, `getStaticPaths` se ejecuta para cada ruta localizada y devuelve los mismos paths para todas ellas.
+
+:::note
+El enrutamiento no traduce los valores de los parámetros, como `/articulos/mi-articulo` y `/en/blog/my-article`. Para enlazar a una entrada cuyo slug es distinto en cada idioma, pasa su slug a [`getLocalizedPath`](/es/guides/linking-to-pages/#parámetros).
+:::
+
+## La página de inicio
+
+`/` se sirve en `/` para cada idioma, así que no necesitas configurarla: la página de inicio está en `/` en el idioma por defecto y en `/en` en inglés. Aun así, puedes darle otro path:
+
+```js title="astro.config.mjs"
+routes: {
+  "/": { es: "/", en: "/home" },
+},
+```
+
+## Prefijar el idioma por defecto
+
+El idioma por defecto se sirve sin prefijo. Con [`prefixDefaultLocale`](/es/reference/configuration/#prefixdefaultlocale), también recibe uno:
+
+```js title="astro.config.mjs" ins={4}
+localizedRoutes({
+  locales: ["es", "en"],
+  defaultLocale: "es",
+  prefixDefaultLocale: true,
+  routes: {
+    "/about": { es: "/acerca-de", en: "/about" },
+  },
+});
+```
+
+| Página        | `es` (por defecto) | `en`        |
+| ------------- | ------------------ | ----------- |
+| `index.astro` | `/es`              | `/en`       |
+| `about.astro` | `/es/acerca-de`     | `/en/about` |
+
+Las rutas originales, `/` y `/about`, se siguen sirviendo. Para eliminarlas y redirigir `/` a un idioma, consulta [ocultar las rutas originales](/es/guides/hiding-original-routes/).
+
+## Conflictos
+
+Un path localizado no puede ser uno que ya use otra página u otro idioma. Por ejemplo, asignar `/about` a `/blog` en español falla si existe `src/pages/blog.astro`. Las páginas de error también conservan sus propios paths: ninguna página puede asignarse a `/404` o `/500`. Consulta los [mensajes de error](/es/reference/errors/) para cada caso.

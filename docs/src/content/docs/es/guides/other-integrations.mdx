@@ -1,0 +1,58 @@
+---
+title: Sitemap y otras integraciones
+description: Controla qué rutas reciben otras integraciones como @astrojs/sitemap.
+---
+
+## Qué ven las demás integraciones
+
+Astro da a cada integración su propia lista de rutas y páginas generadas. Sin ningún cambio, verían las rutas que [`removeOriginalPageRoutes`](/es/guides/hiding-original-routes/) oculta, y las [páginas de error localizadas](/es/guides/error-pages/).
+
+Para evitarlo, la integración envuelve los hooks `astro:routes:resolved` y `astro:build:done` de las demás integraciones, y quita esas rutas antes de pasárselas. Tus rutas localizadas se pasan como siempre.
+
+## Usar @astrojs/sitemap
+
+Con `removeOriginalPageRoutes` activado, `@astrojs/sitemap` solo lista las páginas localizadas. No hace falta configurar nada más:
+
+```js title="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import sitemap from "@astrojs/sitemap";
+import localizedRoutes from "astro-localized-routes";
+
+export default defineConfig({
+  site: "https://example.com",
+  integrations: [
+    localizedRoutes({
+      locales: ["es", "en"],
+      defaultLocale: "es",
+      routes: {
+        "/about": { es: "/acerca-de", en: "/about" },
+      },
+      removeOriginalPageRoutes: true,
+    }),
+    sitemap(),
+  ],
+});
+```
+
+El sitemap incluye `/acerca-de/` y `/en/about/`, pero no `/about/` ni `/en/404/`.
+
+## Excluir una integración
+
+Algunas integraciones necesitan las rutas y páginas originales de Astro. Inclúyelas por su nombre en [`crossIntegrationBehavior.excludedIntegrations`](/es/reference/configuration/#crossintegrationbehavior) para darles todo, sin filtrar:
+
+```js title="astro.config.mjs"
+localizedRoutes({
+  // ...
+  crossIntegrationBehavior: {
+    excludedIntegrations: ["my-integration"],
+  },
+});
+```
+
+:::caution
+Los archivos de las rutas eliminadas se borran del build de todos modos. Si una integración excluida necesita esos archivos, colócala antes de `localizedRoutes` en tus `integrations`, para que se ejecute primero.
+:::
+
+## Tu propio middleware
+
+El middleware de la integración se ejecuta después del tuyo, así que tu middleware puede encargarse de cosas como la autenticación o las redirecciones antes que él.

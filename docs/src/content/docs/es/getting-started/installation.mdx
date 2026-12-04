@@ -1,0 +1,67 @@
+---
+title: Instalación
+description: Añade astro-localized-routes a un proyecto de Astro 6 o 7.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+Instala el paquete con tu gestor de paquetes:
+
+<Tabs syncKey="pkg">
+  <TabItem label="npm">
+
+    ```sh
+    npm install astro-localized-routes
+    ```
+
+  </TabItem>
+  <TabItem label="pnpm">
+
+    ```sh
+    pnpm add astro-localized-routes
+    ```
+
+  </TabItem>
+  <TabItem label="Yarn">
+
+    ```sh
+    yarn add astro-localized-routes
+    ```
+
+  </TabItem>
+  <TabItem label="Bun">
+
+    ```sh
+    bun add astro-localized-routes
+    ```
+
+  </TabItem>
+</Tabs>
+
+Después añádelo a las `integrations` de tu configuración de Astro:
+
+```js title="astro.config.mjs" ins={2,6-10}
+import { defineConfig } from "astro/config";
+import localizedRoutes from "astro-localized-routes";
+
+export default defineConfig({
+  integrations: [
+    localizedRoutes({
+      locales: ["es", "en"],
+      defaultLocale: "es",
+      routes: {},
+    }),
+  ],
+});
+```
+
+El [inicio rápido](/es/getting-started/quick-start/) te guía por una configuración completa.
+
+## Requisitos
+
+- Astro 6 o 7.
+- Ninguna opción `i18n` en tu configuración de Astro. Esta integración gestiona el enrutamiento por sí sola, consulta [Migrar desde el i18n de Astro](/es/guides/migrating-from-astro-i18n/).
+
+## Tipos
+
+Los tipos de `virtual:astro-localized-routes`, como el tipo `Locale`, se generan a partir de tu configuración. Ejecuta `astro dev`, `astro build` o `astro sync` una vez después de instalar para que tu editor los reconozca.

@@ -1,0 +1,77 @@
+---
+title: Leer el idioma actual
+description: Obtén el idioma de la página, el endpoint, la server island o la action actual con getLocale.
+---
+
+## En páginas y componentes
+
+Importa [`getLocale`](/es/reference/runtime-api/#getlocale) desde `virtual:astro-localized-routes` y pásale `Astro`:
+
+```astro title="src/layouts/Layout.astro"
+---
+import { getLocale } from "virtual:astro-localized-routes";
+
+const locale = getLocale(Astro); // "es" | "en"
+---
+
+<html lang={locale}>
+  <slot />
+</html>
+```
+
+El valor devuelto está tipado con el tipo `Locale` de tu configuración, así que puedes usarlo como clave de un diccionario sin conversión de tipo.
+
+## En endpoints y middleware
+
+Los endpoints y el middleware reciben un contexto en lugar de `Astro`. Pasa el contexto:
+
+```ts title="src/pages/[lang]/rss.xml.ts"
+import type { APIRoute } from "astro";
+import { getLocale } from "virtual:astro-localized-routes";
+
+export const GET: APIRoute = (context) => {
+  const locale = getLocale(context); // "en" for `/en/rss.xml`
+  // ...
+};
+```
+
+```ts title="src/middleware.ts"
+import { defineMiddleware } from "astro:middleware";
+import { getLocale } from "virtual:astro-localized-routes";
+
+export const onRequest = defineMiddleware((context, next) => {
+  context.locals.locale = getLocale(context);
+  return next();
+});
+```
+
+## Cómo se determina el idioma
+
+- **Las rutas localizadas** devuelven su propio idioma: `/acerca-de` devuelve `es` y `/en/about` devuelve `en`. Esto incluye las páginas de error localizadas, como `/en/404`.
+- **Cualquier otra ruta** devuelve el idioma con el que empieza su path, o el idioma por defecto. Por ejemplo, `/en/rss.xml` servido por `src/pages/[lang]/rss.xml.ts` devuelve `en`, y `/rss.xml` devuelve `es`.
+- **Las páginas de error raíz** también usan el path solicitado: `/en/missing` devuelve `en`, incluso después de que Astro lo reescriba a `/404`.
+- **Las server islands y las actions** devuelven el idioma de la página que las llamó, a partir de la URL de la página que el navegador envía en el encabezado `Referer`.
+
+## Después de una reescritura
+
+Cuando una petición se reescribe, ya sea por Astro o por tu propio middleware, el path al que se reescribió tiene prioridad, a menos que no empiece por un idioma:
+
+- `/missing` reescrito a `/es/missing` por tu middleware devuelve `es`.
+- `/en/missing` reescrito a `/404` por Astro conserva `en`, porque `/404` no empieza por un idioma.
+
+Una página 404 raíz prerenderizada se genera una sola vez, así que siempre devuelve el idioma por defecto, sea cual sea el path inexistente para el que tu hosting la sirva. Consulta [páginas de error localizadas](/es/guides/error-pages/#salida-estática-y-de-servidor).
+
+## Cuándo pasar el idioma a las islands y las actions
+
+Las server islands y las actions leen el idioma de la URL de la página en el navegador. Pasa tú mismo el idioma, como prop de la island o en la entrada de la action, cuando esa URL no lo proporciona:
+
+- Tu middleware reescribe una petición a otro idioma, por ejemplo `/` a `/en` según el encabezado `Accept-Language`, así que la URL en el navegador no coincide con la página.
+- Tu [`Referrer-Policy`](https://developer.mozilla.org/es/docs/Web/HTTP/Headers/Referrer-Policy) es `no-referrer`, `origin` o `strict-origin`, que omiten el path, así que se devuelve el idioma por defecto. Por defecto, los navegadores envían la URL completa a tu propio sitio.
+
+```astro
+<Island server:defer locale={getLocale(Astro)} />
+```
+
+## `Astro.currentLocale` y `astro:i18n`
+
+Esta integración no usa la configuración `i18n` de Astro, así que `Astro.currentLocale` es `undefined` y el módulo `astro:i18n` no se puede usar. Usa `getLocale` en su lugar.

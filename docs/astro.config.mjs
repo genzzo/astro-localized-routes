@@ -25,6 +25,7 @@ export default defineConfig({
       defaultLocale: "root",
       locales: {
         root: { label: "English", lang: "en" },
+        es: { label: "Español", lang: "es" },
         fr: { label: "Français", lang: "fr" },
         ar: { label: "العربية", lang: "ar", dir: "rtl" },
       },
@@ -41,7 +42,7 @@ export default defineConfig({
       sidebar: [
         {
           label: "Start here",
-          translations: { fr: "Commencer ici", ar: "ابدأ هنا" },
+          translations: { es: "Empieza aquí", fr: "Commencer ici", ar: "ابدأ هنا" },
           items: [
             "getting-started/why",
             "getting-started/installation",
@@ -50,7 +51,7 @@ export default defineConfig({
         },
         {
           label: "Guides",
-          translations: { fr: "Guides", ar: "الأدلة" },
+          translations: { es: "Guías", fr: "Guides", ar: "الأدلة" },
           items: [
             "guides/translating-urls",
             "guides/current-locale",
@@ -65,12 +66,12 @@ export default defineConfig({
         },
         {
           label: "Reference",
-          translations: { fr: "Référence", ar: "المرجع" },
+          translations: { es: "Referencia", fr: "Référence", ar: "المرجع" },
           items: ["reference/configuration", "reference/runtime-api", "reference/errors"],
         },
         {
           label: "Concepts",
-          translations: { fr: "Concepts", ar: "المفاهيم" },
+          translations: { es: "Conceptos", fr: "Concepts", ar: "المفاهيم" },
           items: ["concepts/how-it-works", "concepts/compatibility"],
         },
       ],

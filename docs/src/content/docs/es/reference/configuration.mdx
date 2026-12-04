@@ -1,0 +1,103 @@
+---
+title: Configuración
+description: Todas las opciones de la integración astro-localized-routes.
+---
+
+```js title="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import localizedRoutes from "astro-localized-routes";
+
+export default defineConfig({
+  integrations: [
+    localizedRoutes({
+      locales: ["es", "en"],
+      defaultLocale: "es",
+      routes: {
+        "/about": { es: "/acerca-de", en: "/about" },
+      },
+    }),
+  ],
+});
+```
+
+## `locales`
+
+**Tipo:** `string[]` · **Obligatorio**
+
+Los idiomas que admite tu sitio. Se usan como prefijo de path de cada idioma, por ejemplo `/en/about`.
+
+## `defaultLocale`
+
+**Tipo:** `string` · **Obligatorio**
+
+El idioma que se sirve sin prefijo. Debe ser uno de `locales`; si no, Astro se detiene con un [error](/es/reference/errors/#default-locale-must-be-one-of-the-locales).
+
+## `routes`
+
+**Tipo:** `Record<string, Record<Locale, string>>` · **Obligatorio**
+
+El path de cada página en cada idioma, indexado por la ruta de la página:
+
+```js
+routes: {
+  "/about": { es: "/acerca-de", en: "/about" },
+  "/blog/[slug]": { es: "/articulos/[slug]", en: "/blog/[slug]" },
+},
+```
+
+- Los paths se escriben sin el prefijo del idioma, que añade la integración.
+- Un path debe usar los mismos parámetros que su página.
+- `/` es `/` por defecto para cada idioma.
+- Las barras finales y las barras dobles se ignoran.
+
+Consulta [Traducir las URL de las páginas](/es/guides/translating-urls/).
+
+## `prefixDefaultLocale`
+
+**Tipo:** `boolean` · **Por defecto:** `false`
+
+Sirve también el idioma por defecto bajo su prefijo, por ejemplo `/es/acerca-de` en lugar de `/acerca-de`.
+
+## `missingRouteBehavior`
+
+**Tipo:** `"error" | "warn" | "ignore" | "use_default" | ((route: string, locale: Locale) => "error" | "warn" | "ignore" | "use_default")` · **Por defecto:** `"error"`
+
+Qué pasa cuando una página no tiene path para un idioma en `routes`:
+
+- `"error"`: lanza un error.
+- `"warn"`: registra una advertencia, y no sirve la página en ese idioma.
+- `"ignore"`: no sirve la página en ese idioma.
+- `"use_default"`: usa el path original de la página bajo el prefijo del idioma.
+- Una función que recibe la ruta de la página y el idioma, y devuelve uno de estos valores.
+
+Consulta [Traducciones faltantes](/es/guides/missing-translations/).
+
+## `removeOriginalPageRoutes`
+
+**Tipo:** `boolean` · **Por defecto:** `false`
+
+Elimina las rutas originales de las páginas de `src/pages`. Devuelven un 404, sus archivos de build se borran, y las demás integraciones no las reciben. Las rutas que un idioma todavía usa y las páginas de error de la raíz se conservan.
+
+Consulta [Ocultar las rutas originales](/es/guides/hiding-original-routes/).
+
+## `errorPages`
+
+**Tipo:** `(404 | 500)[]` · **Por defecto:** `[404, 500]`
+
+Las páginas de error que se copian para cada idioma, por ejemplo `/en/404`. Asígnale `[]` para desactivarlo.
+
+Consulta [Páginas de error localizadas](/es/guides/error-pages/).
+
+## `crossIntegrationBehavior`
+
+**Tipo:** `{ excludedIntegrations?: string[] }` · **Por defecto:** `{}`
+
+Cómo se aplica el routing a las demás integraciones. `excludedIntegrations` lista, por su nombre, las integraciones que deben recibir las rutas y páginas originales de Astro sin filtrar.
+
+Consulta [Sitemap y otras integraciones](/es/guides/other-integrations/).
+
+## `routableExtensions`
+
+**Tipo:** `(".astro" | ".md" | ".markdown" | ".html" | ".mdx" | ".mdoc")[]` · **Por defecto:** `[".astro"]`
+
+Las extensiones de archivo de las páginas que se localizan. Solo las páginas `.astro` se localizan por defecto, porque los demás tipos de página no pueden adaptar su contenido al idioma, aunque sus URL estén traducidas.

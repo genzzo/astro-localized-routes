@@ -1,0 +1,54 @@
+---
+title: Traducciones faltantes
+description: Decide qué pasa cuando una página no tiene path para un idioma con missingRouteBehavior.
+---
+
+Cada página de `src/pages` necesita un path para cada idioma en [`routes`](/es/reference/configuration/#routes), excepto `/`. [`missingRouteBehavior`](/es/reference/configuration/#missingroutebehavior) decide qué pasa cuando falta uno.
+
+## Los cuatro comportamientos
+
+| Valor           | Qué pasa                                                                                                |
+| --------------- | ------------------------------------------------------------------------------------------------------- |
+| `"error"`       | El valor por defecto. Astro se detiene con un [error](/es/reference/errors/#missing-route-for-pattern). |
+| `"warn"`        | Se registra una advertencia y la página no está disponible en ese idioma.                               |
+| `"ignore"`      | La página no está disponible en ese idioma, sin advertencia.                                            |
+| `"use_default"` | La página usa su path original bajo el prefijo del idioma, por ejemplo `/en/about` para `/about`.       |
+
+```js title="astro.config.mjs"
+localizedRoutes({
+  locales: ["es", "en"],
+  defaultLocale: "es",
+  routes: {
+    "/about": { es: "/acerca-de", en: "/about" },
+  },
+  // `/contact` has no entry, so it's served at `/contact` and `/en/contact`
+  missingRouteBehavior: "use_default",
+});
+```
+
+## Decidir página por página
+
+Pasa una función para elegir un comportamiento para cada página e idioma. Recibe la ruta de la página y el idioma:
+
+```js title="astro.config.mjs"
+localizedRoutes({
+  locales: ["en", "es", "de"],
+  defaultLocale: "es",
+  routes: {
+    "/about": { en: "/about", es: "/acerca-de", de: "/ueber-uns" },
+  },
+  missingRouteBehavior: (route, locale) => {
+    // the blog keeps its paths in every locale
+    if (route === "/blog") return "use_default";
+    // posts are only written in Spanish
+    if (route === "/blog/[...slug]") return locale === "es" ? "use_default" : "ignore";
+    return "error";
+  },
+});
+```
+
+La función debe devolver uno de los cuatro valores; cualquier otro valor es un [error](/es/reference/errors/#invalid-missingroutebehavior).
+
+## Enlaces a los idiomas que faltan
+
+[`getAlternates`](/es/guides/language-switcher/) excluye los idiomas en los que una página no existe, así que un selector de idioma no enlaza a ellos.
