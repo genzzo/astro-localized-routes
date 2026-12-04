@@ -5,6 +5,14 @@ description: What each error thrown by astro-localized-routes means, and how to 
 
 The integration checks your config when Astro starts, and stops with one of these errors when something is wrong.
 
+## Default locale must be one of the locales
+
+```
+Default locale "de" must be one of the locales: ["fr","en"]
+```
+
+[`defaultLocale`](/reference/configuration/#defaultlocale) isn't in [`locales`](/reference/configuration/#locales). Add it to `locales`, or pick one of them.
+
 ## Missing route for pattern
 
 ```
@@ -39,6 +47,12 @@ A localized path is already used by another page, or by another locale. Paths ar
 
 This also happens when your project has a page at the path of a localized error page, such as `src/pages/en/404.astro`. Set [`errorPages: []`](/guides/error-pages/) to use your own pages.
 
+```
+Localized pattern conflict: pattern "/fr/x" for file "fr/x.astro" and locale "fr" is already used by locale "en"
+```
+
+A route can only serve one locale. This happens when two locales of a page end up at the page's own path. For example, with `locales: ["en", "fr"]` and `defaultLocale: "en"`, `src/pages/fr/x.astro` with `"/fr/x": { en: "/fr/x", fr: "/x" }` is served at `/fr/x` in English, and at `/fr` + `/x` in French. Give the page another path in one of the locales.
+
 ## Localized patterns are not allowed to use error page paths
 
 ```
@@ -69,4 +83,7 @@ The same page is configured twice in [`routes`](/reference/configuration/#routes
 Missing parameter "slug" for the route "/journal/[slug]"
 ```
 
-Thrown by [`getAlternates`](/reference/runtime-api/#getalternates) when the context it receives doesn't have a parameter of the route. Pass `Astro`, or the full context of an endpoint or middleware, rather than an object you build yourself.
+This error is thrown while a page renders, not when Astro starts:
+
+- By [`getAlternates`](/reference/runtime-api/#getalternates), when the context it receives doesn't have a parameter of the route. Pass `Astro`, or the full context of an endpoint or middleware, rather than an object you build yourself.
+- By [`getLocalizedPath`](/reference/runtime-api/#getlocalizedpath), when you pass a route without a value for one of its parameters, or with `undefined`. Pass the parameter, or set it to `null` to get `undefined` when the page doesn't exist in that locale. See [pages that don't exist in every locale](/guides/linking-to-pages/#pages-that-dont-exist-in-every-locale).

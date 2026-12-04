@@ -53,7 +53,7 @@ Parameters keep their names, because your page reads them by name, and a rest pa
 The values of the parameters are the same in every locale: `/journal/mon-article` and `/en/blog/mon-article` render the same page with `slug` set to `mon-article`. In a static build, `getStaticPaths` runs for each localized route and returns the same paths for all of them.
 
 :::note
-Translated values for a parameter, such as `/journal/mon-article` and `/en/blog/my-article`, aren't supported yet.
+The routing doesn't translate the values of parameters, such as `/journal/mon-article` and `/en/blog/my-article`. To link to an entry whose slug differs in each locale, pass its slug to [`getLocalizedPath`](/guides/linking-to-pages/#parameters).
 :::
 
 ## The home page

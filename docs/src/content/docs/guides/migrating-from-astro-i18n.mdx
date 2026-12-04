@@ -75,7 +75,10 @@ const locale = getLocale(Astro);
 
 ## Replace the astro:i18n helpers
 
-The helpers of `astro:i18n` can't be used anymore. For links to the current page in other locales, such as `getRelativeLocaleUrl(locale, Astro.url.pathname)`, use [`getAlternates`](/guides/language-switcher/). For links to other pages, write their localized paths.
+The helpers of `astro:i18n` can't be used anymore:
+
+- For links to the current page in other locales, such as `getRelativeLocaleUrl(locale, Astro.url.pathname)`, use [`getAlternates`](/guides/language-switcher/).
+- For links to other pages, such as `getRelativeLocaleUrl(locale, "about")`, use [`getLocalizedPath`](/guides/linking-to-pages/), which also translates the path: `getLocalizedPath("/about", locale)`.
 
 ## What has no equivalent
 

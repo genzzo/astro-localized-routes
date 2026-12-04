@@ -33,7 +33,7 @@ Visiting a localized copy directly, such as `/en/404`, also returns a 404 status
 ## Static and server output
 
 - **Server output:** the localized error pages are always rendered on demand, so that the middleware can select the right one.
-- **Static output:** your host serves the error page directly, and decides which one is shown. Check your host's documentation for how it picks a 404 page.
+- **Static output:** your host serves the error page directly, and decides which one is shown. Check your host's documentation for how it picks a 404 page. A prerendered root 404 page is built once, so [`getLocale`](/guides/current-locale/) returns the default locale on it, whatever missing path the host serves it for.
 - **Static output with an adapter:** add `export const prerender = false` to the error page if you want the middleware to handle it.
 
 ## Choosing the error pages
