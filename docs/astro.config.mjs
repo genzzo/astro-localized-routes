@@ -51,6 +51,7 @@ export default defineConfig({
           items: [
             "guides/translating-urls",
             "guides/current-locale",
+            "guides/linking-to-pages",
             "guides/language-switcher",
             "guides/error-pages",
             "guides/hiding-original-routes",

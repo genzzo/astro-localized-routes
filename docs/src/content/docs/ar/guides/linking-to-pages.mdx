@@ -1,0 +1,84 @@
+---
+title: الربط بالصفحات الأخرى
+description: أنشئ روابط إلى أي صفحة بأي لغة باستخدام getLocalizedPath.
+---
+
+يختلف مسار الصفحة باختلاف اللغة، لذا فإن الرابط المكتوب يدويًا، مثل `href="/a-propos"`، لا يعمل إلا في إحداها. تُرجع الدالة [`getLocalizedPath`](/ar/reference/runtime-api/#getlocalizedpath) مسار الصفحة في اللغة التي تمرّرها:
+
+```astro title="src/components/Nav.astro"
+---
+import { getLocale, getLocalizedPath } from "virtual:astro-localized-routes";
+
+const locale = getLocale(Astro);
+---
+
+<nav>
+  <a href={getLocalizedPath("/", locale)}>Home</a>
+  <a href={getLocalizedPath("/about", locale)}>About</a>
+</nav>
+```
+
+مع `fr` لغةً افتراضية و`"/about": { fr: "/a-propos", en: "/about" }`، تكون الروابط `/` و`/a-propos/` في الصفحات الفرنسية، و`/en/` و`/en/about/` في الصفحات الإنجليزية.
+
+## ما يمكنك تمريره
+
+تحدد الوسيطة الأولى الصفحة التي تربط بها. تُرجع كل هذه الاستدعاءات `/en/blog/mon-article/` مع `"/blog/[slug]": { fr: "/journal/[slug]", en: "/blog/[slug]" }`:
+
+| ما تمرّره                    | مثال                                                                 |
+| ---------------------------- | -------------------------------------------------------------------- |
+| مسار الصفحة، كما في `routes` | `getLocalizedPath("/blog/[slug]", "en", { slug: "mon-article" })`    |
+| أحد مساراتها المترجمة        | `getLocalizedPath("/journal/[slug]", "en", { slug: "mon-article" })` |
+| مسار في موقعك                | `getLocalizedPath("/journal/mon-article", "en")`                     |
+| عنوان URL                    | `getLocalizedPath(Astro.url, "en")` في `/journal/mon-article`        |
+
+تُكتب المسارات دون [`base`](https://docs.astro.build/en/reference/configuration-reference/#base)، مثل المسارات في `routes`. أما كائن `URL`، مثل `Astro.url`، فيتضمن `base`، الذي يُزال تلقائيًا. مرّر عنوان URL ككائن، لا كـ `Astro.url.pathname`، وإلا فستُقرأ `base` كجزء من المسار.
+
+المسار المُرجَع جاهز للاستخدام في رابط، مثل مسارات [`getAlternates`](/ar/guides/language-switcher/#المسار-الأساسي-والشرطة-المائلة-في-النهاية): فهو يتضمن `base`، وينتهي بشرطة مائلة عندما يضيفها Astro إلى روابطه الخاصة. ويُحتفظ بالاستعلام (query) والجزء (hash) من المسار، لذا تُرجع `getLocalizedPath("/a-propos#team", "en")` القيمة `/en/about/#team`.
+
+## المعاملات
+
+تملأ الوسيطة الثالثة معاملات المسار:
+
+```ts
+getLocalizedPath("/blog/[slug]", "en", { slug: "my-article" }); // "/en/blog/my-article/"
+```
+
+يحتوي المسار (path) على معاملاته بالفعل، وتحلّ المعاملات التي تمرّرها محلّها. استخدم ذلك عندما تكون قيمة slug مترجمة:
+
+```ts
+getLocalizedPath("/journal/mon-article", "en", { slug: "my-article" }); // "/en/blog/my-article/"
+```
+
+يرمي المعامل المفقود أو الذي قيمته `undefined` الخطأ [`Missing parameter`](/ar/reference/errors/#missing-parameter-for-the-route)، حتى لا يُنتج معامل منسي رابطًا معطّلًا. ويمكن حذف معامل rest، مثل `[...path]`، لأنه قد يكون فارغًا.
+
+## الصفحات غير الموجودة في كل اللغات
+
+عندما يكون أحد المُدخلات غير مترجم، اضبط معامله على `null`. عندها تُرجع `getLocalizedPath` القيمة `undefined` بدلًا من رمي خطأ، ويمكنك حذف الرابط:
+
+```astro title="src/pages/blog/[slug].astro"
+---
+import { getLocalizedPath } from "virtual:astro-localized-routes";
+
+const { post } = Astro.props;
+// `post.data.translations` is `{ en?: string }`, the slug of the English version if there is one
+const english = getLocalizedPath("/blog/[slug]", "en", {
+  slug: post.data.translations.en ?? null,
+});
+---
+
+{english && <a href={english}>Read in English</a>}
+```
+
+## عندما تُرجع `undefined`
+
+تحقّق من النتيجة قبل استخدامها عندما قد لا تكون الصفحة موجودة. تُرجع `getLocalizedPath` القيمة `undefined` عندما:
+
+- لا تقدّم صفحةٌ مترجمة المسارَ، مثل نقطة نهاية كـ `/rss.xml`، أو صفحة خطأ، أو خطأ إملائي،
+- لا يكون للصفحة مسار في تلك اللغة، مثلًا مع [`missingRouteBehavior: "ignore"`](/ar/guides/missing-translations/)،
+- يكون أحد معاملات المسار مضبوطًا على `null`،
+- لا تكون اللغة إحدى قيم `locales` لديك، مثل قيمة مقروءة من معامل استعلام.
+
+## `getLocalizedPath` أم `getAlternates`
+
+- للربط بـ**الصفحة الحالية** في كل اللغات، لمبدّل اللغة أو روابط `hreflang`، استخدم [`getAlternates`](/ar/guides/language-switcher/). فهي لا تحتاج إلى أي وسيطة غير `Astro`.
+- للربط بـ**صفحة أخرى**، أو بالصفحة الحالية عندما تكون قيمة slug الخاصة بها مترجمة، استخدم `getLocalizedPath`.

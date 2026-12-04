@@ -3,16 +3,75 @@ title: Reading the current locale
 description: Get the locale of the current page, endpoint, server island or action with getLocale.
 ---
 
-:::note[Draft]
-This page is an outline. Its content is coming soon.
-:::
-
 ## In pages and components
+
+Import [`getLocale`](/reference/runtime-api/#getlocale) from `virtual:astro-localized-routes` and pass it `Astro`:
+
+```astro title="src/layouts/Layout.astro"
+---
+import { getLocale } from "virtual:astro-localized-routes";
+
+const locale = getLocale(Astro); // "fr" | "en"
+---
+
+<html lang={locale}>
+  <slot />
+</html>
+```
+
+The returned value is typed with the `Locale` type of your config, so you can use it as a key of a dictionary without a cast.
 
 ## In endpoints and middleware
 
-## Error pages and other routes
+Endpoints and middleware get a context instead of `Astro`. Pass the context:
 
-## Server islands and actions
+```ts title="src/pages/[lang]/rss.xml.ts"
+import type { APIRoute } from "astro";
+import { getLocale } from "virtual:astro-localized-routes";
 
-## When your middleware rewrites to another locale
+export const GET: APIRoute = (context) => {
+  const locale = getLocale(context); // "en" for `/en/rss.xml`
+  // ...
+};
+```
+
+```ts title="src/middleware.ts"
+import { defineMiddleware } from "astro:middleware";
+import { getLocale } from "virtual:astro-localized-routes";
+
+export const onRequest = defineMiddleware((context, next) => {
+  context.locals.locale = getLocale(context);
+  return next();
+});
+```
+
+## How the locale is found
+
+- **Localized routes** return their own locale: `/a-propos` returns `fr` and `/en/about` returns `en`. This includes the localized error pages, such as `/en/404`.
+- **Any other route** returns the locale its path starts with, or the default locale. For example, `/en/rss.xml` served by `src/pages/[lang]/rss.xml.ts` returns `en`, and `/rss.xml` returns `fr`.
+- **The root error pages** use the requested path too: `/en/missing` returns `en`, even after Astro rewrites it to `/404`.
+- **Server islands and actions** return the locale of the page that called them, from the page's URL that the browser sends in the `Referer` header.
+
+## After a rewrite
+
+When a request is rewritten, by Astro or by your own middleware, the path it was rewritten to comes first, unless it doesn't start with a locale:
+
+- `/missing` rewritten to `/fr/missing` by your middleware returns `fr`.
+- `/en/missing` rewritten to `/404` by Astro keeps `en`, because `/404` doesn't start with a locale.
+
+A prerendered root 404 page is built once, so it always returns the default locale, whatever missing path your host serves it for. See [localized error pages](/guides/error-pages/#static-and-server-output).
+
+## When to pass the locale to islands and actions
+
+Server islands and actions read the locale from the URL of the page in the browser. Pass the locale yourself, as a prop of the island or in the input of the action, when that URL doesn't give it:
+
+- Your middleware rewrites a request to another locale, for example `/` to `/en` based on the `Accept-Language` header, so the URL in the browser doesn't match the page.
+- Your [`Referrer-Policy`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Referrer-Policy) is `no-referrer`, `origin` or `strict-origin`, which leave out the path, so the default locale is returned. By default, browsers send the full URL to your own site.
+
+```astro
+<Island server:defer locale={getLocale(Astro)} />
+```
+
+## `Astro.currentLocale` and `astro:i18n`
+
+This integration doesn't use Astro's `i18n` config, so `Astro.currentLocale` is `undefined` and the `astro:i18n` module can't be used. Use `getLocale` instead.

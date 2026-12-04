@@ -1,0 +1,112 @@
+---
+title: API d'exécution
+description: Les fonctions utilitaires exportées par virtual:astro-localized-routes.
+---
+
+```ts
+import {
+  getLocale,
+  getAlternates,
+  getLocalizedPath,
+  locales,
+  defaultLocale,
+  type Locale,
+} from "virtual:astro-localized-routes";
+```
+
+Le module est typé à partir de votre configuration. Ses types sont générés quand vous exécutez `astro dev`, `astro build` ou `astro sync`.
+
+## `getLocale()`
+
+**Type :** `(context: { routePattern: string; url: URL; originPathname: string; request: Request }) => Locale`
+
+Renvoie la langue de la route actuelle. Passez `Astro` dans les pages et les composants, ou le contexte dans les endpoints et le middleware.
+
+```astro
+---
+import { getLocale } from "virtual:astro-localized-routes";
+
+const locale = getLocale(Astro);
+---
+
+<html lang={locale}>
+```
+
+- Les routes créées par l'intégration renvoient leur propre langue.
+- Les pages d'erreur et toute autre route renvoient la langue par laquelle commence le chemin demandé (par exemple, `en` pour `/en/missing` ou `/en/feed.xml`), ou la langue par défaut.
+- Après une réécriture, le chemin vers lequel la requête a été réécrite est prioritaire, sauf s'il ne commence pas par une langue : `/missing` réécrit en `/fr/missing` renvoie `fr`, et `/en/missing` réécrit en `/404` renvoie `en`.
+- Les îlots de serveur et les actions renvoient la langue de la page qui les a appelés, d'après l'en-tête `Referer` que le navigateur envoie.
+
+Voir [Lire la langue actuelle](/fr/guides/current-locale/).
+
+## `getAlternates()`
+
+**Type :** `(context: { routePattern: string; params: Record<string, string | undefined> }) => { locale: Locale; path: string }[]`
+
+Renvoie le chemin de la page actuelle dans chaque langue où elle existe, langue actuelle comprise, dans l'ordre de `locales`. Passez `Astro` dans les pages et les composants, ou le contexte dans les endpoints et le middleware.
+
+```astro
+---
+import { getAlternates } from "virtual:astro-localized-routes";
+---
+
+{getAlternates(Astro).map(({ locale, path }) => (
+  <link rel="alternate" hreflang={locale} href={new URL(path, Astro.site)} />
+))}
+```
+
+- Les chemins incluent `base`, et se terminent par une barre oblique quand Astro en ajoute une à ses propres liens.
+- Les routes dynamiques utilisent les paramètres actuels pour chaque langue. Pour les slugs traduits, utilisez [`getLocalizedPath()`](#getlocalizedpath).
+- Les pages d'erreur, les îlots de serveur, les actions et les routes des pages non localisées renvoient une liste vide.
+
+Voir [Sélecteur de langue et hreflang](/fr/guides/language-switcher/).
+
+## `getLocalizedPath()`
+
+**Type :** `(pathOrRoute: string | URL, locale: Locale, params?: Record<string, string | null | undefined>) => string | undefined`
+
+Renvoie le chemin d'une page dans une langue, pour créer un lien vers elle.
+
+```astro
+---
+import { getLocale, getLocalizedPath } from "virtual:astro-localized-routes";
+
+const locale = getLocale(Astro);
+---
+
+<a href={getLocalizedPath("/about", locale)}>About</a>
+<a href={getLocalizedPath("/blog/[slug]", locale, { slug: "mon-article" })}>
+  Mon article
+</a>
+```
+
+- `pathOrRoute` est la route de la page comme dans `routes` (`/blog/[slug]`), l'une de ses routes localisées (`/journal/[slug]`), un chemin de votre site (`/journal/mon-article`), ou une `URL` comme `Astro.url`. Les routes et les chemins s'écrivent sans `base`, une `URL` l'inclut.
+- `params` remplit les paramètres d'une route, et remplace ceux lus dans un chemin. Un paramètre manquant ou `undefined` lève une [erreur](/fr/reference/errors/#missing-parameter-for-the-route), sauf un paramètre rest, qui peut être vide.
+- Les chemins incluent `base`, se terminent par une barre oblique quand Astro en ajoute une à ses propres liens, et conservent la requête et le fragment du chemin que vous passez.
+- Renvoie `undefined` quand le chemin n'est pas servi par une page localisée, quand la page n'a pas de chemin dans cette langue, quand un paramètre de la route est défini sur `null`, ou quand la langue ne fait pas partie de vos `locales`.
+
+Voir [Créer des liens vers d'autres pages](/fr/guides/linking-to-pages/).
+
+## `locales`
+
+**Type :** `readonly Locale[]`
+
+Les `locales` de votre configuration.
+
+## `defaultLocale`
+
+**Type :** `Locale`
+
+Le `defaultLocale` de votre configuration.
+
+## `Locale`
+
+**Type :** `"fr" | "en"`, d'après votre configuration
+
+L'union de vos langues, par exemple pour typer un dictionnaire :
+
+```ts
+import type { Locale } from "virtual:astro-localized-routes";
+
+const labels: Record<Locale, string> = { fr: "Français", en: "English" };
+```
