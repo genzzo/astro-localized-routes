@@ -8,7 +8,7 @@ The integration checks your config when Astro starts, and stops with one of thes
 ## Default locale must be one of the locales
 
 ```
-Default locale "de" must be one of the locales: ["fr","en"]
+Default locale "de" must be one of the locales: ["es","en"]
 ```
 
 [`defaultLocale`](/reference/configuration/#defaultlocale) isn't in [`locales`](/reference/configuration/#locales). Add it to `locales`, or pick one of them.
@@ -23,7 +23,7 @@ A page has no path for a locale in [`routes`](/reference/configuration/#routes).
 
 ```js
 routes: {
-  "/about": { fr: "/a-propos", en: "/about" },
+  "/about": { es: "/acerca-de", en: "/about" },
 },
 ```
 
@@ -40,23 +40,23 @@ The function passed to [`missingRouteBehavior`](/reference/configuration/#missin
 ## Localized pattern conflict
 
 ```
-Localized pattern conflict: pattern "/blog" for file "about.astro" and locale "fr" conflicts with existing pattern "/blog" for file "blog.astro"
+Localized pattern conflict: pattern "/blog" for file "about.astro" and locale "es" conflicts with existing pattern "/blog" for file "blog.astro"
 ```
 
-A localized path is already used by another page, or by another locale. Paths are compared by their shape, so `/journal/[slug]` and `/journal/[id]` conflict too. Give one of them another path.
+A localized path is already used by another page, or by another locale. Paths are compared by their shape, so `/articulos/[slug]` and `/articulos/[id]` conflict too. Give one of them another path.
 
 This also happens when your project has a page at the path of a localized error page, such as `src/pages/en/404.astro`. Set [`errorPages: []`](/guides/error-pages/) to use your own pages.
 
 ```
-Localized pattern conflict: pattern "/fr/x" for file "fr/x.astro" and locale "fr" is already used by locale "en"
+Localized pattern conflict: pattern "/es/x" for file "es/x.astro" and locale "es" is already used by locale "en"
 ```
 
-A route can only serve one locale. This happens when two locales of a page end up at the page's own path. For example, with `locales: ["en", "fr"]` and `defaultLocale: "en"`, `src/pages/fr/x.astro` with `"/fr/x": { en: "/fr/x", fr: "/x" }` is served at `/fr/x` in English, and at `/fr` + `/x` in French. Give the page another path in one of the locales.
+A route can only serve one locale. This happens when two locales of a page end up at the page's own path. For example, with `locales: ["en", "es"]` and `defaultLocale: "en"`, `src/pages/es/x.astro` with `"/es/x": { en: "/es/x", es: "/x" }` is served at `/es/x` in English, and at `/es` + `/x` in Spanish. Give the page another path in one of the locales.
 
 ## Localized patterns are not allowed to use error page paths
 
 ```
-Localized patterns are not allowed to use error page paths: pattern "/404" for file "missing.astro" and locale "fr"
+Localized patterns are not allowed to use error page paths: pattern "/404" for file "missing.astro" and locale "es"
 ```
 
 A page is mapped to `/404` or `/500`, which are reserved for the [error pages](/guides/error-pages/). Use another path.
@@ -64,10 +64,10 @@ A page is mapped to `/404` or `/500`, which are reserved for the [error pages](/
 ## Localized patterns must use the same parameters as their page
 
 ```
-Localized patterns must use the same parameters as their page: pattern "/journal/[titre]" for file "blog/[slug].astro" and locale "fr" doesn't match "/blog/[slug]"
+Localized patterns must use the same parameters as their page: pattern "/articulos/[titulo]" for file "blog/[slug].astro" and locale "es" doesn't match "/blog/[slug]"
 ```
 
-A path renames, adds or removes a parameter. Keep the parameters of the page, in any order: `/journal/[slug]` for `/blog/[slug]`. A rest parameter such as `[...slug]` must stay a rest parameter.
+A path renames, adds or removes a parameter. Keep the parameters of the page, in any order: `/articulos/[slug]` for `/blog/[slug]`. A rest parameter such as `[...slug]` must stay a rest parameter.
 
 ## Duplicate routes for page
 
@@ -80,7 +80,7 @@ The same page is configured twice in [`routes`](/reference/configuration/#routes
 ## Missing parameter for the route
 
 ```
-Missing parameter "slug" for the route "/journal/[slug]"
+Missing parameter "slug" for the route "/articulos/[slug]"
 ```
 
 This error is thrown while a page renders, not when Astro starts:

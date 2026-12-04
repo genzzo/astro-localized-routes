@@ -9,7 +9,7 @@ description: Créez des liens vers la page actuelle dans les autres langues avec
 ---
 import { getAlternates } from "virtual:astro-localized-routes";
 
-// on `/a-propos`: [{ locale: "fr", path: "/a-propos/" }, { locale: "en", path: "/en/about/" }]
+// on `/acerca-de`: [{ locale: "es", path: "/acerca-de/" }, { locale: "en", path: "/en/about/" }]
 const alternates = getAlternates(Astro);
 ---
 ```
@@ -20,7 +20,7 @@ const alternates = getAlternates(Astro);
 ---
 import { getAlternates, getLocale } from "virtual:astro-localized-routes";
 
-const labels = { fr: "Français", en: "English" };
+const labels = { es: "Español", en: "English" };
 const current = getLocale(Astro);
 ---
 
@@ -71,9 +71,9 @@ Les chemins sont prêts à être utilisés dans des liens :
 
 ## Routes dynamiques et slugs traduits
 
-Les routes dynamiques utilisent les paramètres actuels pour chaque langue, donc `/journal/mon-article` obtient `/en/blog/mon-article/`.
+Les routes dynamiques utilisent les paramètres actuels pour chaque langue, donc `/articulos/mi-articulo` obtient `/en/blog/mi-articulo/`.
 
-Si vos slugs sont traduits, ou si une entrée n'existe pas dans chaque langue (par exemple, un article uniquement en français), construisez plutôt ces liens avec [`getLocalizedPath`](/fr/guides/linking-to-pages/). Sinon, ils mènent à des pages qui n'ont pas été générées.
+Si vos slugs sont traduits, ou si une entrée n'existe pas dans chaque langue (par exemple, un article uniquement en espagnol), construisez plutôt ces liens avec [`getLocalizedPath`](/fr/guides/linking-to-pages/). Sinon, ils mènent à des pages qui n'ont pas été générées.
 
 Par exemple, avec des articles qui stockent le slug de chaque traduction, et `null` pour une langue dans laquelle ils ne sont pas traduits :
 
@@ -83,7 +83,7 @@ import { getLocalizedPath, locales } from "virtual:astro-localized-routes";
 
 const { post } = Astro.props;
 
-// `post.data.slugs` is `{ fr: "mon-article", en: "my-article" }`
+// `post.data.slugs` is `{ es: "mi-articulo", en: "my-article" }`
 const alternates = locales.flatMap((locale) => {
   const path = getLocalizedPath("/blog/[slug]", locale, {
     slug: post.data.slugs[locale] ?? null,
@@ -99,4 +99,4 @@ Les langues dans lesquelles l'article n'est pas traduit sont exclues, comme avec
 
 Les pages d'erreur, les îlots de serveur, les actions et les routes des pages non localisées renvoient une liste vide.
 
-Avec [`removeOriginalPageRoutes`](/fr/reference/configuration/#removeoriginalpageroutes) désactivé, une route d'origine qu'aucune langue n'utilise, par exemple `/about` à côté de `/a-propos`, renvoie les versions alternatives de sa page, qui n'incluent pas son propre chemin.
+Avec [`removeOriginalPageRoutes`](/fr/reference/configuration/#removeoriginalpageroutes) désactivé, une route d'origine qu'aucune langue n'utilise, par exemple `/about` à côté de `/acerca-de`, renvoie les versions alternatives de sa page, qui n'incluent pas son propre chemin.

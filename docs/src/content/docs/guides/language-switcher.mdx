@@ -9,7 +9,7 @@ description: Link to the current page in other locales with getAlternates.
 ---
 import { getAlternates } from "virtual:astro-localized-routes";
 
-// on `/a-propos`: [{ locale: "fr", path: "/a-propos/" }, { locale: "en", path: "/en/about/" }]
+// on `/acerca-de`: [{ locale: "es", path: "/acerca-de/" }, { locale: "en", path: "/en/about/" }]
 const alternates = getAlternates(Astro);
 ---
 ```
@@ -20,7 +20,7 @@ const alternates = getAlternates(Astro);
 ---
 import { getAlternates, getLocale } from "virtual:astro-localized-routes";
 
-const labels = { fr: "Français", en: "English" };
+const labels = { es: "Español", en: "English" };
 const current = getLocale(Astro);
 ---
 
@@ -71,9 +71,9 @@ The paths are ready to use in links:
 
 ## Dynamic routes and translated slugs
 
-Dynamic routes use the current parameters for every locale, so `/journal/mon-article` gets `/en/blog/mon-article/`.
+Dynamic routes use the current parameters for every locale, so `/articulos/mi-articulo` gets `/en/blog/mi-articulo/`.
 
-If your slugs are translated, or an entry doesn't exist in every locale (for example, a post that is only in French), build those links with [`getLocalizedPath`](/guides/linking-to-pages/) instead. Otherwise they lead to pages that weren't built.
+If your slugs are translated, or an entry doesn't exist in every locale (for example, a post that is only in Spanish), build those links with [`getLocalizedPath`](/guides/linking-to-pages/) instead. Otherwise they lead to pages that weren't built.
 
 For example, with posts that store the slug of each translation, and `null` for a locale they aren't translated in:
 
@@ -83,7 +83,7 @@ import { getLocalizedPath, locales } from "virtual:astro-localized-routes";
 
 const { post } = Astro.props;
 
-// `post.data.slugs` is `{ fr: "mon-article", en: "my-article" }`
+// `post.data.slugs` is `{ es: "mi-articulo", en: "my-article" }`
 const alternates = locales.flatMap((locale) => {
   const path = getLocalizedPath("/blog/[slug]", locale, {
     slug: post.data.slugs[locale] ?? null,
@@ -99,4 +99,4 @@ The locales where the post isn't translated are left out, like with `getAlternat
 
 Error pages, server islands, actions and the routes of pages that aren't localized return an empty list.
 
-With [`removeOriginalPageRoutes`](/reference/configuration/#removeoriginalpageroutes) disabled, an original route that no locale uses, for example `/about` next to `/a-propos`, returns the alternates of its page, which don't include its own path.
+With [`removeOriginalPageRoutes`](/reference/configuration/#removeoriginalpageroutes) disabled, an original route that no locale uses, for example `/about` next to `/acerca-de`, returns the alternates of its page, which don't include its own path.

@@ -34,7 +34,7 @@ const locale = getLocale(Astro);
 
 - Routes created by the integration return their own locale.
 - Error pages and any other route return the locale the requested path starts with (for example, `en` for `/en/missing` or `/en/feed.xml`), or the default locale.
-- After a rewrite, the path the request was rewritten to comes first, unless it doesn't start with a locale: `/missing` rewritten to `/fr/missing` returns `fr`, and `/en/missing` rewritten to `/404` returns `en`.
+- After a rewrite, the path the request was rewritten to comes first, unless it doesn't start with a locale: `/missing` rewritten to `/es/missing` returns `es`, and `/en/missing` rewritten to `/404` returns `en`.
 - Server islands and actions return the locale of the page that called them, from the `Referer` header the browser sends.
 
 See [reading the current locale](/guides/current-locale/).
@@ -75,12 +75,12 @@ const locale = getLocale(Astro);
 ---
 
 <a href={getLocalizedPath("/about", locale)}>About</a>
-<a href={getLocalizedPath("/blog/[slug]", locale, { slug: "mon-article" })}>
-  Mon article
+<a href={getLocalizedPath("/blog/[slug]", locale, { slug: "mi-articulo" })}>
+  Mi artículo
 </a>
 ```
 
-- `pathOrRoute` is the page's route as in `routes` (`/blog/[slug]`), one of its localized routes (`/journal/[slug]`), a path on your site (`/journal/mon-article`), or a `URL` such as `Astro.url`. Routes and paths are written without `base`, a `URL` includes it.
+- `pathOrRoute` is the page's route as in `routes` (`/blog/[slug]`), one of its localized routes (`/articulos/[slug]`), a path on your site (`/articulos/mi-articulo`), or a `URL` such as `Astro.url`. Routes and paths are written without `base`, a `URL` includes it.
 - `params` fills the parameters of a route, and replaces the ones read from a path. A parameter that is missing or `undefined` throws an [error](/reference/errors/#missing-parameter-for-the-route), except a rest parameter, which can be empty.
 - Paths include `base`, end with a slash when Astro adds one to its own links, and keep the query and hash of the path you pass.
 - Returns `undefined` when the path isn't served by a localized page, when the page has no path in that locale, when a parameter of the route is set to `null`, or when the locale isn't one of your `locales`.
@@ -101,12 +101,12 @@ The `defaultLocale` of your config.
 
 ## `Locale`
 
-**Type:** `"fr" | "en"`, from your config
+**Type:** `"es" | "en"`, from your config
 
 The union of your locales, for example to type a dictionary:
 
 ```ts
 import type { Locale } from "virtual:astro-localized-routes";
 
-const labels: Record<Locale, string> = { fr: "Français", en: "English" };
+const labels: Record<Locale, string> = { es: "Español", en: "English" };
 ```

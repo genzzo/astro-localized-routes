@@ -34,7 +34,7 @@ const locale = getLocale(Astro);
 
 - تُرجع المسارات التي ينشئها التكامل لغتها الخاصة.
 - تُرجع صفحات الخطأ وأي مسار آخر اللغة التي يبدأ بها المسار المطلوب (مثل `en` للمسار `/en/missing` أو `/en/feed.xml`)، أو اللغة الافتراضية.
-- بعد إعادة الكتابة، تكون الأولوية للمسار الذي أُعيد كتابة الطلب إليه، ما لم يكن لا يبدأ بلغة: يُرجع `/missing` الذي أُعيد كتابته إلى `/fr/missing` القيمة `fr`، ويُرجع `/en/missing` الذي أُعيد كتابته إلى `/404` القيمة `en`.
+- بعد إعادة الكتابة، تكون الأولوية للمسار الذي أُعيد كتابة الطلب إليه، ما لم يكن لا يبدأ بلغة: يُرجع `/missing` الذي أُعيد كتابته إلى `/es/missing` القيمة `es`، ويُرجع `/en/missing` الذي أُعيد كتابته إلى `/404` القيمة `en`.
 - تُرجع جزر الخادم والإجراءات لغة الصفحة التي استدعتها، انطلاقًا من الترويسة `Referer` التي يرسلها المتصفح.
 
 راجع [قراءة اللغة الحالية](/ar/guides/current-locale/).
@@ -75,12 +75,12 @@ const locale = getLocale(Astro);
 ---
 
 <a href={getLocalizedPath("/about", locale)}>About</a>
-<a href={getLocalizedPath("/blog/[slug]", locale, { slug: "mon-article" })}>
-  Mon article
+<a href={getLocalizedPath("/blog/[slug]", locale, { slug: "mi-articulo" })}>
+  Mi artículo
 </a>
 ```
 
-- `pathOrRoute` هو مسار الصفحة كما في `routes` (`/blog/[slug]`)، أو أحد مساراتها المترجمة (`/journal/[slug]`)، أو مسار في موقعك (`/journal/mon-article`)، أو كائن `URL` مثل `Astro.url`. تُكتب المسارات دون `base`، أما `URL` فيتضمنها.
+- `pathOrRoute` هو مسار الصفحة كما في `routes` (`/blog/[slug]`)، أو أحد مساراتها المترجمة (`/articulos/[slug]`)، أو مسار في موقعك (`/articulos/mi-articulo`)، أو كائن `URL` مثل `Astro.url`. تُكتب المسارات دون `base`، أما `URL` فيتضمنها.
 - يملأ `params` معاملات المسار، ويحلّ محلّ المعاملات المقروءة من المسار الممرَّر. يرمي المعامل المفقود أو الذي قيمته `undefined` [خطأً](/ar/reference/errors/#missing-parameter-for-the-route)، باستثناء معامل rest، الذي قد يكون فارغًا.
 - تتضمن المسارات قيمة `base`، وتنتهي بشرطة مائلة عندما يضيفها Astro إلى روابطه الخاصة، وتحتفظ بالاستعلام والجزء (hash) من المسار الذي تمرّره.
 - تُرجع `undefined` عندما لا تقدّم صفحةٌ مترجمة المسارَ، أو عندما لا يكون للصفحة مسار في تلك اللغة، أو عندما يكون أحد معاملات المسار مضبوطًا على `null`، أو عندما لا تكون اللغة إحدى قيم `locales` لديك.
@@ -101,12 +101,12 @@ const locale = getLocale(Astro);
 
 ## `Locale`
 
-**النوع:** `"fr" | "en"`، مستمد من إعداداتك
+**النوع:** `"es" | "en"`، مستمد من إعداداتك
 
 اتحاد (union) لغاتك، مثلًا لتحديد نوع قاموس:
 
 ```ts
 import type { Locale } from "virtual:astro-localized-routes";
 
-const labels: Record<Locale, string> = { fr: "Français", en: "English" };
+const labels: Record<Locale, string> = { es: "Español", en: "English" };
 ```

@@ -1,0 +1,73 @@
+---
+title: Por qué astro-localized-routes
+description: El problema de las URLs traducidas en Astro, y cómo lo resuelve esta integración.
+---
+
+import { FileTree } from "@astrojs/starlight/components";
+
+## El problema
+
+El enrutamiento i18n integrado de Astro sigue tus carpetas: cada idioma tiene su propia carpeta en `src/pages`, y cada URL sale del nombre de un archivo. Traducir la URL en sí, como `/acerca-de` en español y `/en/about` en inglés, requiere un archivo de página distinto para cada idioma:
+
+<FileTree>
+
+- src/pages/
+  - acerca-de.astro
+  - en/
+    - about.astro
+
+</FileTree>
+
+Estos archivos suelen compartir el mismo layout y la misma lógica, así que cada cambio hay que hacerlo una vez por idioma. La alternativa es una ruta comodín como `[...slug].astro` con tu propia tabla de paths traducidos, que sustituye al enrutamiento de Astro.
+
+## La idea
+
+Con astro-localized-routes, escribes cada página una sola vez, con un nombre de archivo independiente del idioma, y le das un path para cada idioma en tu configuración de Astro:
+
+<FileTree>
+
+- src/pages/
+  - index.astro
+  - about.astro
+  - blog/
+    - [slug].astro
+
+</FileTree>
+
+```js title="astro.config.mjs"
+localizedRoutes({
+  locales: ["es", "en"],
+  defaultLocale: "es",
+  routes: {
+    "/about": { es: "/acerca-de", en: "/about" },
+    "/blog/[slug]": { es: "/articulos/[slug]", en: "/blog/[slug]" },
+  },
+});
+```
+
+La integración registra, para cada idioma, una ruta que apunta al mismo archivo de página:
+
+| Página              | `es` (por defecto) | `en`              |
+| ------------------- | ------------------ | ----------------- |
+| `index.astro`       | `/`               | `/en`             |
+| `about.astro`       | `/acerca-de`       | `/en/about`       |
+| `blog/[slug].astro` | `/articulos/[slug]` | `/en/blog/[slug]` |
+
+Luego cada página lee su idioma con [`getLocale`](/es/reference/runtime-api/#getlocale) y renderiza el contenido adecuado. No se genera ni se copia nada en tu proyecto.
+
+## Qué más obtienes
+
+- Enlaces a la misma página en otros idiomas con [`getAlternates`](/es/reference/runtime-api/#getalternates), para un selector de idioma o enlaces `hreflang`.
+- Una página 404 y una 500 para cada idioma.
+- Una opción para eliminar las rutas originales, de modo que solo se sirvan las localizadas y solo esas aparezcan en tu sitemap.
+- Tipos para tus idiomas, generados a partir de tu configuración.
+
+## ¿Es para ti?
+
+Encaja bien cuando tus URLs deben estar traducidas, para tus lectores o para los motores de búsqueda, y tus páginas comparten la misma plantilla en todos los idiomas.
+
+Si te sirve el mismo path en todos los idiomas (`/es/about` y `/en/about`), el enrutamiento i18n integrado de Astro es suficiente. Los dos no se pueden combinar: esta integración no usa la configuración `i18n` de Astro, así que [migra desde ella](/es/guides/migrating-from-astro-i18n/) si ya la usas.
+
+:::caution[En desarrollo]
+astro-localized-routes todavía puede introducir cambios incompatibles entre versiones. Tus comentarios e issues son bienvenidos en [GitHub](https://github.com/genzzo/astro-localized-routes/issues).
+:::

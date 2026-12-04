@@ -11,7 +11,7 @@ Import [`getLocale`](/reference/runtime-api/#getlocale) from `virtual:astro-loca
 ---
 import { getLocale } from "virtual:astro-localized-routes";
 
-const locale = getLocale(Astro); // "fr" | "en"
+const locale = getLocale(Astro); // "es" | "en"
 ---
 
 <html lang={locale}>
@@ -47,8 +47,8 @@ export const onRequest = defineMiddleware((context, next) => {
 
 ## How the locale is found
 
-- **Localized routes** return their own locale: `/a-propos` returns `fr` and `/en/about` returns `en`. This includes the localized error pages, such as `/en/404`.
-- **Any other route** returns the locale its path starts with, or the default locale. For example, `/en/rss.xml` served by `src/pages/[lang]/rss.xml.ts` returns `en`, and `/rss.xml` returns `fr`.
+- **Localized routes** return their own locale: `/acerca-de` returns `es` and `/en/about` returns `en`. This includes the localized error pages, such as `/en/404`.
+- **Any other route** returns the locale its path starts with, or the default locale. For example, `/en/rss.xml` served by `src/pages/[lang]/rss.xml.ts` returns `en`, and `/rss.xml` returns `es`.
 - **The root error pages** use the requested path too: `/en/missing` returns `en`, even after Astro rewrites it to `/404`.
 - **Server islands and actions** return the locale of the page that called them, from the page's URL that the browser sends in the `Referer` header.
 
@@ -56,7 +56,7 @@ export const onRequest = defineMiddleware((context, next) => {
 
 When a request is rewritten, by Astro or by your own middleware, the path it was rewritten to comes first, unless it doesn't start with a locale:
 
-- `/missing` rewritten to `/fr/missing` by your middleware returns `fr`.
+- `/missing` rewritten to `/es/missing` by your middleware returns `es`.
 - `/en/missing` rewritten to `/404` by Astro keeps `en`, because `/404` doesn't start with a locale.
 
 A prerendered root 404 page is built once, so it always returns the default locale, whatever missing path your host serves it for. See [localized error pages](/guides/error-pages/#static-and-server-output).

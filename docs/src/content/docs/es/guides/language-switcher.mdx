@@ -1,0 +1,102 @@
+---
+title: Selector de idioma y hreflang
+description: Enlaza a la página actual en otros idiomas con getAlternates.
+---
+
+[`getAlternates`](/es/reference/runtime-api/#getalternates) devuelve el path de la página actual en cada idioma en el que existe, incluido el idioma actual, en el orden de tus `locales`:
+
+```astro
+---
+import { getAlternates } from "virtual:astro-localized-routes";
+
+// on `/acerca-de`: [{ locale: "es", path: "/acerca-de/" }, { locale: "en", path: "/en/about/" }]
+const alternates = getAlternates(Astro);
+---
+```
+
+## Crear un selector de idioma
+
+```astro title="src/components/LanguageSwitcher.astro"
+---
+import { getAlternates, getLocale } from "virtual:astro-localized-routes";
+
+const labels = { es: "Español", en: "English" };
+const current = getLocale(Astro);
+---
+
+<nav aria-label="Language">
+  <ul>
+    {getAlternates(Astro).map(({ locale, path }) => (
+      <li>
+        <a
+          href={path}
+          hreflang={locale}
+          lang={locale}
+          aria-current={locale === current ? "page" : undefined}
+        >
+          {labels[locale]}
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+```
+
+Un idioma en el que la página no existe, por ejemplo por [`missingRouteBehavior: "ignore"`](/es/guides/missing-translations/), no aparece en la lista.
+
+## Añadir enlaces hreflang
+
+Los enlaces `hreflang` necesitan URL absolutas, así que define [`site`](https://docs.astro.build/es/reference/configuration-reference/#site) en tu configuración de Astro. Sin esta opción, `new URL` lanza un error:
+
+```astro title="src/layouts/Layout.astro"
+---
+import { getAlternates } from "virtual:astro-localized-routes";
+
+const alternates = getAlternates(Astro);
+---
+
+<head>
+  {alternates.map(({ locale, path }) => (
+    <link rel="alternate" hreflang={locale} href={new URL(path, Astro.site)} />
+  ))}
+</head>
+```
+
+## Path base y barras finales
+
+Los paths están listos para usarse en enlaces:
+
+- Incluyen tu [`base`](https://docs.astro.build/es/reference/configuration-reference/#base), por ejemplo `/docs/en/about/`.
+- Terminan con una barra cuando Astro añade una a sus propios enlaces: con `trailingSlash: "always"`, o con `"ignore"` y `build.format: "directory"`, que son los valores por defecto de Astro.
+
+## Rutas dinámicas y slugs traducidos
+
+Las rutas dinámicas usan los parámetros actuales para cada idioma, así que `/articulos/mi-articulo` obtiene `/en/blog/mi-articulo/`.
+
+Si tus slugs están traducidos, o una entrada no existe en todos los idiomas (por ejemplo, un artículo que solo está en español), crea esos enlaces con [`getLocalizedPath`](/es/guides/linking-to-pages/) en su lugar. De lo contrario, llevan a páginas que no se generaron.
+
+Por ejemplo, con artículos que guardan el slug de cada traducción, y `null` para un idioma al que no están traducidos:
+
+```astro title="src/components/PostLanguageSwitcher.astro"
+---
+import { getLocalizedPath, locales } from "virtual:astro-localized-routes";
+
+const { post } = Astro.props;
+
+// `post.data.slugs` is `{ es: "mi-articulo", en: "my-article" }`
+const alternates = locales.flatMap((locale) => {
+  const path = getLocalizedPath("/blog/[slug]", locale, {
+    slug: post.data.slugs[locale] ?? null,
+  });
+  return path === undefined ? [] : [{ locale, path }];
+});
+---
+```
+
+Los idiomas a los que el artículo no está traducido se omiten, igual que con `getAlternates`.
+
+## Cuando la lista está vacía
+
+Las páginas de error, las server islands, las actions y las rutas de las páginas que no están localizadas devuelven una lista vacía.
+
+Con [`removeOriginalPageRoutes`](/es/reference/configuration/#removeoriginalpageroutes) desactivado, una ruta original que ningún idioma usa, por ejemplo `/about` junto a `/acerca-de`, devuelve las alternativas de su página, que no incluyen su propio path.

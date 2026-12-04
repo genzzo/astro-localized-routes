@@ -1,0 +1,33 @@
+---
+title: Compatibilidad
+description: Versiones de Astro, modos de salida, adaptadores y tipos de archivo de página compatibles.
+---
+
+## Versiones de Astro
+
+Astro 6 y 7 son compatibles.
+
+## Modos de salida
+
+Tanto la salida estática como la salida de servidor son compatibles, y las páginas pueden estar prerenderizadas o renderizadas bajo demanda. Las rutas localizadas se construyen igual que la página a la que apuntan.
+
+Con salida de servidor, las [páginas de error localizadas](/es/guides/error-pages/) siempre se renderizan bajo demanda. Con salida estática, es tu hosting quien sirve las páginas de error.
+
+## Adaptadores
+
+Funciona cualquier adaptador. Con salida estática y un adaptador, añade `export const prerender = false` a una página de error si quieres que el middleware elija la copia localizada.
+
+## Opciones de URL
+
+[`getAlternates`](/es/reference/runtime-api/#getalternates) sigue tu configuración de Astro:
+
+- `base` se incluye en los paths.
+- `trailingSlash` y `build.format` deciden si los paths terminan con barra final.
+
+## Tipos de archivo de página
+
+Por defecto solo se localizan las páginas `.astro`. [`routableExtensions`](/es/reference/configuration/#routableextensions) puede añadir páginas `.md`, `.markdown`, `.mdx`, `.mdoc` y `.html`, pero estas no pueden adaptar su contenido al idioma, así que muestran el mismo contenido en cada URL localizada.
+
+## El i18n de Astro
+
+Esta integración sustituye al enrutamiento i18n integrado de Astro y no se puede usar junto con la opción `i18n`. `Astro.currentLocale` es `undefined` y no se puede usar `astro:i18n`. Consulta [Migrar desde el i18n de Astro](/es/guides/migrating-from-astro-i18n/).

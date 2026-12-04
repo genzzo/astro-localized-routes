@@ -22,10 +22,10 @@ export default defineConfig({
   site: "https://example.com",
   integrations: [
     localizedRoutes({
-      locales: ["fr", "en"],
-      defaultLocale: "fr",
+      locales: ["es", "en"],
+      defaultLocale: "es",
       routes: {
-        "/about": { fr: "/a-propos", en: "/about" },
+        "/about": { es: "/acerca-de", en: "/about" },
       },
       removeOriginalPageRoutes: true,
     }),
@@ -34,7 +34,7 @@ export default defineConfig({
 });
 ```
 
-تتضمن خريطة الموقع `/a-propos/` و`/en/about/`، لكنها لا تتضمن `/about/` ولا `/en/404/`.
+تتضمن خريطة الموقع `/acerca-de/` و`/en/about/`، لكنها لا تتضمن `/about/` ولا `/en/404/`.
 
 ## استثناء تكامل
 

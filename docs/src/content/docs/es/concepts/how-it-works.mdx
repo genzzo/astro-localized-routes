@@ -1,0 +1,43 @@
+---
+title: Cómo funciona
+description: Qué hace la integración cuando Astro arranca, en cada petición y durante el build.
+---
+
+import { Steps } from "@astrojs/starlight/components";
+
+astro-localized-routes no genera ni copia ninguna página. Registra rutas adicionales para las páginas que ya tienes y filtra lo que ve el resto de Astro.
+
+## Cuando Astro arranca
+
+<Steps>
+
+1. La integración lista las páginas de `src/pages` que tienen una de las [`routableExtensions`](/es/reference/configuration/#routableextensions).
+
+2. Para cada página e idioma, busca el path localizado en [`routes`](/es/reference/configuration/#routes), o aplica [`missingRouteBehavior`](/es/reference/configuration/#missingroutebehavior), y añade el prefijo del idioma.
+
+3. Comprueba cada path en busca de [errores](/es/reference/errors/): paths que faltan, conflictos con otras páginas, paths de páginas de error y parámetros.
+
+4. Registra cada path localizado como una nueva ruta que apunta al mismo archivo de página, con `injectRoute` de Astro. Las páginas de error reciben una copia para cada idioma.
+
+5. Crea `virtual:astro-localized-routes`, con el idioma de cada ruta y los paths de cada página, y genera sus tipos.
+
+</Steps>
+
+Esto ocurre igual en desarrollo y en un build, así que `astro dev` sirve las mismas rutas que tu sitio en producción.
+
+## En cada petición
+
+La integración añade un middleware cuando [`removeOriginalPageRoutes`](/es/reference/configuration/#removeoriginalpageroutes) está activado o cuando las páginas de error están localizadas. Se ejecuta después de tu propio middleware, y:
+
+- devuelve un 404 para las rutas originales que están ocultas,
+- renderiza la copia localizada de una página de error cuando el path solicitado empieza por un idioma, con el código de estado correcto.
+
+[`getLocale`](/es/reference/runtime-api/#getlocale) y [`getAlternates`](/es/reference/runtime-api/#getalternates) leen la ruta que Astro ha encontrado, así que funcionan en páginas, endpoints, middleware, server islands y actions.
+
+## Otras integraciones
+
+Astro le da a cada integración su propia lista de rutas. La integración envuelve los hooks `astro:routes:resolved` y `astro:build:done` de las demás integraciones, para que no reciban las rutas ocultas ni las páginas de error localizadas. Consulta [Sitemap y otras integraciones](/es/guides/other-integrations/).
+
+## Durante el build
+
+Astro construye cada ruta, incluidas las ocultas. Cuando termina el build, la integración elimina los archivos de las rutas ocultas, y las carpetas que quedan vacías, para que un hosting estático no los sirva.

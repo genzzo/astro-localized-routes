@@ -5,9 +5,9 @@ description: Ne servez que les routes localisées avec removeOriginalPageRoutes.
 
 ## Pourquoi les masquer
 
-Par défaut, les routes qu'Astro crée à partir de `src/pages` sont conservées. Sur un site en français où `about.astro` est servi à `/a-propos`, la route d'origine `/about` sert toujours la même page, et apparaît dans votre sitemap.
+Par défaut, les routes qu'Astro crée à partir de `src/pages` sont conservées. Sur un site en espagnol où `about.astro` est servi à `/acerca-de`, la route d'origine `/about` sert toujours la même page, et apparaît dans votre sitemap.
 
-C'est utile quand les noms de fichiers de vos pages sont dans une autre langue que votre langue par défaut : vous nommez la page `about.astro`, et vous voulez que seuls `/a-propos` et `/en/about` existent.
+C'est utile quand les noms de fichiers de vos pages sont dans une autre langue que votre langue par défaut : vous nommez la page `about.astro`, et vous voulez que seuls `/acerca-de` et `/en/about` existent.
 
 ## Supprimer les routes d'origine
 
@@ -15,11 +15,11 @@ Activez [`removeOriginalPageRoutes`](/fr/reference/configuration/#removeoriginal
 
 ```js title="astro.config.mjs" ins={8}
 localizedRoutes({
-  locales: ["fr", "en"],
-  defaultLocale: "fr",
+  locales: ["es", "en"],
+  defaultLocale: "es",
   routes: {
-    "/about": { fr: "/a-propos", en: "/about" },
-    "/blog/[slug]": { fr: "/journal/[slug]", en: "/blog/[slug]" },
+    "/about": { es: "/acerca-de", en: "/about" },
+    "/blog/[slug]": { es: "/articulos/[slug]", en: "/blog/[slug]" },
   },
   removeOriginalPageRoutes: true,
 });
@@ -29,7 +29,7 @@ localizedRoutes({
 
 - Elles renvoient une 404. Dans un build statique, leurs fichiers sont supprimés de la sortie.
 - Les autres intégrations, comme `@astrojs/sitemap`, ne reçoivent que les routes localisées. Voir [Sitemap et autres intégrations](/fr/guides/other-integrations/).
-- Une route qu'une langue utilise encore est conservée. Ici, `/` reste car c'est aussi la page d'accueil en français.
+- Une route qu'une langue utilise encore est conservée. Ici, `/` reste car c'est aussi la page d'accueil en espagnol.
 - Les pages d'erreur à la racine, `/404` et `/500`, sont toujours conservées, car Astro en a besoin.
 
 ## Rediriger le chemin racine
@@ -40,7 +40,7 @@ Quand [`prefixDefaultLocale`](/fr/reference/configuration/#prefixdefaultlocale) 
 import { defineMiddleware } from "astro:middleware";
 
 export const onRequest = defineMiddleware((context, next) => {
-  if (context.url.pathname === "/") return context.redirect("/fr/");
+  if (context.url.pathname === "/") return context.redirect("/es/");
   return next();
 });
 ```

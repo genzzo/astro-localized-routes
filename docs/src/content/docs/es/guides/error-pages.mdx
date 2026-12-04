@@ -1,0 +1,56 @@
+---
+title: Páginas de error localizadas
+description: Sirve una página 404 y una página 500 en cada idioma.
+---
+
+import { FileTree } from "@astrojs/starlight/components";
+
+## Qué se genera
+
+Cuando tu proyecto tiene una página `404.astro` o `500.astro`, cada idioma recibe su propia copia:
+
+<FileTree>
+
+- src/pages/
+  - 404.astro
+  - 500.astro
+
+</FileTree>
+
+| Página      | `es` (por defecto) | `en`      |
+| ----------- | ------------------ | --------- |
+| `404.astro` | `/404`             | `/en/404` |
+| `500.astro` | `/500`             | `/en/500` |
+
+El path de una página de error no se puede traducir: siempre es `/{locale}/404`, porque el middleware y los hostings estáticos necesitan encontrarla ahí. Las páginas de error raíz siempre se conservan, y se usan para los errores fuera de cualquier prefijo de idioma.
+
+## Cómo se muestra la página correcta
+
+Astro siempre renderiza la página de error raíz. Cuando el path solicitado empieza por un idioma, el middleware de la integración renderiza en su lugar la copia de ese idioma, con el estado correcto. Por ejemplo, `/en/missing` muestra `/en/404` con un estado 404, y [`getLocale`](/es/guides/current-locale/) devuelve `en` en ella.
+
+Visitar directamente una copia localizada, como `/en/404`, también devuelve un estado 404.
+
+## Salida estática y de servidor
+
+- **Salida de servidor:** las páginas de error localizadas siempre se renderizan bajo demanda, para que el middleware pueda seleccionar la correcta.
+- **Salida estática:** tu hosting sirve la página de error directamente y decide cuál se muestra. Consulta la documentación de tu hosting para saber cómo elige una página 404. Una página 404 raíz prerenderizada se genera una sola vez, así que [`getLocale`](/es/guides/current-locale/) devuelve en ella el idioma por defecto, sea cual sea el path inexistente para el que el hosting la sirva.
+- **Salida estática con un adaptador:** añade `export const prerender = false` a la página de error si quieres que el middleware la gestione.
+
+## Elegir las páginas de error
+
+[`errorPages`](/es/reference/configuration/#errorpages) enumera las páginas de error que se localizan. Conserva solo la página 404, o establécelo en `[]` para desactivar esta función:
+
+```js title="astro.config.mjs"
+localizedRoutes({
+  // ...
+  errorPages: [404],
+});
+```
+
+## Usar tus propias páginas de error localizadas
+
+Si tu proyecto ya tiene una página como `src/pages/en/404.astro`, entra en conflicto con la copia generada. Establece `errorPages: []` para usar tus propias páginas.
+
+## Otras integraciones
+
+Al igual que las páginas de error raíz, las copias localizadas no están pensadas para listarse. Las demás integraciones no las reciben en sus rutas y páginas, así que `@astrojs/sitemap` no lista `/en/404`. Consulta [sitemap y otras integraciones](/es/guides/other-integrations/).

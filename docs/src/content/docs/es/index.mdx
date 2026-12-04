@@ -1,0 +1,84 @@
+---
+title: astro-localized-routes
+description: URLs traducidas para cada página de tu sitio Astro, a partir de un solo archivo de página.
+template: splash
+hero:
+  tagline: La forma en que Astro debería haber gestionado el i18n desde el principio. Escribe cada página una sola vez y dale una URL en cada idioma.
+  actions:
+    - text: Empezar
+      link: /es/getting-started/quick-start/
+      icon: right-arrow
+    - text: Ver en GitHub
+      link: https://github.com/genzzo/astro-localized-routes
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid, FileTree } from "@astrojs/starlight/components";
+
+:::caution[En desarrollo]
+astro-localized-routes todavía puede introducir cambios incompatibles entre versiones. Tus comentarios e issues son bienvenidos en GitHub.
+:::
+
+## Un archivo por página, una URL en cada idioma
+
+<CardGrid>
+<Card title="Con el i18n integrado de Astro" icon="document">
+Una URL traducida necesita su propia copia de la página.
+
+<FileTree>
+
+- src/pages/
+  - acerca-de.astro
+  - en/
+    - about.astro
+
+</FileTree>
+
+</Card>
+<Card title="Con astro-localized-routes" icon="approve-check">
+Una sola página, y un path para cada idioma en tu configuración.
+
+<FileTree>
+
+- src/pages/
+  - about.astro
+
+</FileTree>
+
+</Card>
+</CardGrid>
+
+```js title="astro.config.mjs"
+localizedRoutes({
+  locales: ["es", "en"],
+  defaultLocale: "es",
+  routes: {
+    "/about": { es: "/acerca-de", en: "/about" },
+    "/blog/[slug]": { es: "/articulos/[slug]", en: "/blog/[slug]" },
+  },
+});
+```
+
+| Página              | `es` (por defecto) | `en`              |
+| ------------------- | ------------------ | ----------------- |
+| `index.astro`       | `/`               | `/en`             |
+| `about.astro`       | `/acerca-de`       | `/en/about`       |
+| `blog/[slug].astro` | `/articulos/[slug]` | `/en/blog/[slug]` |
+
+## Características
+
+<CardGrid stagger>
+  <Card title="URLs traducidas" icon="translate">
+    Dale a cada página, incluidas las rutas dinámicas, su propio path en cada idioma.
+  </Card>
+  <Card title="Funciones tipadas" icon="seti:typescript">
+    `getLocale` y `getAlternates` están tipadas a partir de tu configuración.
+  </Card>
+  <Card title="Páginas de error localizadas" icon="warning">
+    Cada idioma tiene sus propias páginas 404 y 500.
+  </Card>
+  <Card title="Compatible con otras integraciones" icon="puzzle">
+    Los sitemaps y otras integraciones solo ven las rutas localizadas.
+  </Card>
+</CardGrid>

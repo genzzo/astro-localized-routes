@@ -5,9 +5,9 @@ description: قدّم المسارات المترجمة فقط باستخدام 
 
 ## لماذا تخفيها
 
-افتراضيًا، يُحتفظ بالمسارات التي ينشئها Astro من `src/pages`. ففي موقع فرنسي تُقدَّم فيه الصفحة `about.astro` على `/a-propos`، يظل المسار الأصلي `/about` يقدّم الصفحة نفسها، ويظهر في خريطة الموقع.
+افتراضيًا، يُحتفظ بالمسارات التي ينشئها Astro من `src/pages`. ففي موقع إسباني تُقدَّم فيه الصفحة `about.astro` على `/acerca-de`، يظل المسار الأصلي `/about` يقدّم الصفحة نفسها، ويظهر في خريطة الموقع.
 
-يفيد إخفاؤها عندما تكون أسماء ملفات صفحاتك بلغة غير لغتك الافتراضية: تسمّي الصفحة `about.astro`، ولا تريد أن يوجد سوى `/a-propos` و`/en/about`.
+يفيد إخفاؤها عندما تكون أسماء ملفات صفحاتك بلغة غير لغتك الافتراضية: تسمّي الصفحة `about.astro`، ولا تريد أن يوجد سوى `/acerca-de` و`/en/about`.
 
 ## إزالة المسارات الأصلية
 
@@ -15,11 +15,11 @@ description: قدّم المسارات المترجمة فقط باستخدام 
 
 ```js title="astro.config.mjs" ins={8}
 localizedRoutes({
-  locales: ["fr", "en"],
-  defaultLocale: "fr",
+  locales: ["es", "en"],
+  defaultLocale: "es",
   routes: {
-    "/about": { fr: "/a-propos", en: "/about" },
-    "/blog/[slug]": { fr: "/journal/[slug]", en: "/blog/[slug]" },
+    "/about": { es: "/acerca-de", en: "/about" },
+    "/blog/[slug]": { es: "/articulos/[slug]", en: "/blog/[slug]" },
   },
   removeOriginalPageRoutes: true,
 });
@@ -29,7 +29,7 @@ localizedRoutes({
 
 - تُرجع 404. وفي البناء الثابت، تُحذف ملفاتها من المخرجات.
 - لا تتلقى التكاملات الأخرى، مثل `@astrojs/sitemap`، سوى المسارات المترجمة. راجع [خريطة الموقع والتكاملات الأخرى](/ar/guides/other-integrations/).
-- يُحتفظ بالمسار الذي لا تزال إحدى اللغات تستخدمه. هنا، يبقى `/` لأنه أيضًا الصفحة الرئيسية الفرنسية.
+- يُحتفظ بالمسار الذي لا تزال إحدى اللغات تستخدمه. هنا، يبقى `/` لأنه أيضًا الصفحة الرئيسية الإسبانية.
 - يُحتفظ دائمًا بصفحات الخطأ الجذرية، `/404` و`/500`، لأن Astro يحتاج إليها.
 
 ## إعادة توجيه المسار الجذر
@@ -40,7 +40,7 @@ localizedRoutes({
 import { defineMiddleware } from "astro:middleware";
 
 export const onRequest = defineMiddleware((context, next) => {
-  if (context.url.pathname === "/") return context.redirect("/fr/");
+  if (context.url.pathname === "/") return context.redirect("/es/");
   return next();
 });
 ```

@@ -3,7 +3,7 @@ title: Linking to other pages
 description: Build links to any page in any locale with getLocalizedPath.
 ---
 
-The path of a page depends on the locale, so a link written by hand, such as `href="/a-propos"`, only works in one of them. [`getLocalizedPath`](/reference/runtime-api/#getlocalizedpath) returns the path of a page in the locale you pass:
+The path of a page depends on the locale, so a link written by hand, such as `href="/acerca-de"`, only works in one of them. [`getLocalizedPath`](/reference/runtime-api/#getlocalizedpath) returns the path of a page in the locale you pass:
 
 ```astro title="src/components/Nav.astro"
 ---
@@ -18,22 +18,22 @@ const locale = getLocale(Astro);
 </nav>
 ```
 
-With `fr` as the default locale and `"/about": { fr: "/a-propos", en: "/about" }`, the links are `/` and `/a-propos/` on French pages, and `/en/` and `/en/about/` on English pages.
+With `es` as the default locale and `"/about": { es: "/acerca-de", en: "/about" }`, the links are `/` and `/acerca-de/` on Spanish pages, and `/en/` and `/en/about/` on English pages.
 
 ## What you can pass
 
-The first argument says which page to link to. All of these return `/en/blog/mon-article/` with `"/blog/[slug]": { fr: "/journal/[slug]", en: "/blog/[slug]" }`:
+The first argument says which page to link to. All of these return `/en/blog/mi-articulo/` with `"/blog/[slug]": { es: "/articulos/[slug]", en: "/blog/[slug]" }`:
 
 | You pass                         | Example                                                              |
 | -------------------------------- | -------------------------------------------------------------------- |
-| The page's route, as in `routes` | `getLocalizedPath("/blog/[slug]", "en", { slug: "mon-article" })`    |
-| One of its localized routes      | `getLocalizedPath("/journal/[slug]", "en", { slug: "mon-article" })` |
-| A path on your site              | `getLocalizedPath("/journal/mon-article", "en")`                     |
-| A URL                            | `getLocalizedPath(Astro.url, "en")` on `/journal/mon-article`        |
+| The page's route, as in `routes` | `getLocalizedPath("/blog/[slug]", "en", { slug: "mi-articulo" })`    |
+| One of its localized routes      | `getLocalizedPath("/articulos/[slug]", "en", { slug: "mi-articulo" })` |
+| A path on your site              | `getLocalizedPath("/articulos/mi-articulo", "en")`                     |
+| A URL                            | `getLocalizedPath(Astro.url, "en")` on `/articulos/mi-articulo`        |
 
 Routes and paths are written without [`base`](https://docs.astro.build/en/reference/configuration-reference/#base), like the paths in `routes`. A `URL` object, such as `Astro.url`, includes `base`, which is removed for you. Pass a URL as an object, not as `Astro.url.pathname`, otherwise `base` is read as part of the path.
 
-The returned path is ready to use in a link, like the paths of [`getAlternates`](/guides/language-switcher/#base-path-and-trailing-slashes): it includes `base`, and ends with a slash when Astro adds one to its own links. The query and hash of a path are kept, so `getLocalizedPath("/a-propos#team", "en")` returns `/en/about/#team`.
+The returned path is ready to use in a link, like the paths of [`getAlternates`](/guides/language-switcher/#base-path-and-trailing-slashes): it includes `base`, and ends with a slash when Astro adds one to its own links. The query and hash of a path are kept, so `getLocalizedPath("/acerca-de#team", "en")` returns `/en/about/#team`.
 
 ## Parameters
 
@@ -46,7 +46,7 @@ getLocalizedPath("/blog/[slug]", "en", { slug: "my-article" }); // "/en/blog/my-
 A path already has its parameters, and the ones you pass replace them. Use this when a slug is translated:
 
 ```ts
-getLocalizedPath("/journal/mon-article", "en", { slug: "my-article" }); // "/en/blog/my-article/"
+getLocalizedPath("/articulos/mi-articulo", "en", { slug: "my-article" }); // "/en/blog/my-article/"
 ```
 
 A parameter that is missing or `undefined` throws a [`Missing parameter`](/reference/errors/#missing-parameter-for-the-route) error, so a forgotten parameter doesn't produce a broken link. A rest parameter, such as `[...path]`, can be left out, since it can be empty.

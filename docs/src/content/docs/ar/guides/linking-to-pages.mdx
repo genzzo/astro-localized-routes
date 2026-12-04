@@ -3,7 +3,7 @@ title: الربط بالصفحات الأخرى
 description: أنشئ روابط إلى أي صفحة بأي لغة باستخدام getLocalizedPath.
 ---
 
-يختلف مسار الصفحة باختلاف اللغة، لذا فإن الرابط المكتوب يدويًا، مثل `href="/a-propos"`، لا يعمل إلا في إحداها. تُرجع الدالة [`getLocalizedPath`](/ar/reference/runtime-api/#getlocalizedpath) مسار الصفحة في اللغة التي تمرّرها:
+يختلف مسار الصفحة باختلاف اللغة، لذا فإن الرابط المكتوب يدويًا، مثل `href="/acerca-de"`، لا يعمل إلا في إحداها. تُرجع الدالة [`getLocalizedPath`](/ar/reference/runtime-api/#getlocalizedpath) مسار الصفحة في اللغة التي تمرّرها:
 
 ```astro title="src/components/Nav.astro"
 ---
@@ -18,22 +18,22 @@ const locale = getLocale(Astro);
 </nav>
 ```
 
-مع `fr` لغةً افتراضية و`"/about": { fr: "/a-propos", en: "/about" }`، تكون الروابط `/` و`/a-propos/` في الصفحات الفرنسية، و`/en/` و`/en/about/` في الصفحات الإنجليزية.
+مع `es` لغةً افتراضية و`"/about": { es: "/acerca-de", en: "/about" }`، تكون الروابط `/` و`/acerca-de/` في الصفحات الإسبانية، و`/en/` و`/en/about/` في الصفحات الإنجليزية.
 
 ## ما يمكنك تمريره
 
-تحدد الوسيطة الأولى الصفحة التي تربط بها. تُرجع كل هذه الاستدعاءات `/en/blog/mon-article/` مع `"/blog/[slug]": { fr: "/journal/[slug]", en: "/blog/[slug]" }`:
+تحدد الوسيطة الأولى الصفحة التي تربط بها. تُرجع كل هذه الاستدعاءات `/en/blog/mi-articulo/` مع `"/blog/[slug]": { es: "/articulos/[slug]", en: "/blog/[slug]" }`:
 
 | ما تمرّره                    | مثال                                                                 |
 | ---------------------------- | -------------------------------------------------------------------- |
-| مسار الصفحة، كما في `routes` | `getLocalizedPath("/blog/[slug]", "en", { slug: "mon-article" })`    |
-| أحد مساراتها المترجمة        | `getLocalizedPath("/journal/[slug]", "en", { slug: "mon-article" })` |
-| مسار في موقعك                | `getLocalizedPath("/journal/mon-article", "en")`                     |
-| عنوان URL                    | `getLocalizedPath(Astro.url, "en")` في `/journal/mon-article`        |
+| مسار الصفحة، كما في `routes` | `getLocalizedPath("/blog/[slug]", "en", { slug: "mi-articulo" })`    |
+| أحد مساراتها المترجمة        | `getLocalizedPath("/articulos/[slug]", "en", { slug: "mi-articulo" })` |
+| مسار في موقعك                | `getLocalizedPath("/articulos/mi-articulo", "en")`                     |
+| عنوان URL                    | `getLocalizedPath(Astro.url, "en")` في `/articulos/mi-articulo`        |
 
 تُكتب المسارات دون [`base`](https://docs.astro.build/en/reference/configuration-reference/#base)، مثل المسارات في `routes`. أما كائن `URL`، مثل `Astro.url`، فيتضمن `base`، الذي يُزال تلقائيًا. مرّر عنوان URL ككائن، لا كـ `Astro.url.pathname`، وإلا فستُقرأ `base` كجزء من المسار.
 
-المسار المُرجَع جاهز للاستخدام في رابط، مثل مسارات [`getAlternates`](/ar/guides/language-switcher/#المسار-الأساسي-والشرطة-المائلة-في-النهاية): فهو يتضمن `base`، وينتهي بشرطة مائلة عندما يضيفها Astro إلى روابطه الخاصة. ويُحتفظ بالاستعلام (query) والجزء (hash) من المسار، لذا تُرجع `getLocalizedPath("/a-propos#team", "en")` القيمة `/en/about/#team`.
+المسار المُرجَع جاهز للاستخدام في رابط، مثل مسارات [`getAlternates`](/ar/guides/language-switcher/#المسار-الأساسي-والشرطة-المائلة-في-النهاية): فهو يتضمن `base`، وينتهي بشرطة مائلة عندما يضيفها Astro إلى روابطه الخاصة. ويُحتفظ بالاستعلام (query) والجزء (hash) من المسار، لذا تُرجع `getLocalizedPath("/acerca-de#team", "en")` القيمة `/en/about/#team`.
 
 ## المعاملات
 
@@ -46,7 +46,7 @@ getLocalizedPath("/blog/[slug]", "en", { slug: "my-article" }); // "/en/blog/my-
 يحتوي المسار (path) على معاملاته بالفعل، وتحلّ المعاملات التي تمرّرها محلّها. استخدم ذلك عندما تكون قيمة slug مترجمة:
 
 ```ts
-getLocalizedPath("/journal/mon-article", "en", { slug: "my-article" }); // "/en/blog/my-article/"
+getLocalizedPath("/articulos/mi-articulo", "en", { slug: "my-article" }); // "/en/blog/my-article/"
 ```
 
 يرمي المعامل المفقود أو الذي قيمته `undefined` الخطأ [`Missing parameter`](/ar/reference/errors/#missing-parameter-for-the-route)، حتى لا يُنتج معامل منسي رابطًا معطّلًا. ويمكن حذف معامل rest، مثل `[...path]`، لأنه قد يكون فارغًا.

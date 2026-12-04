@@ -10,10 +10,10 @@ import localizedRoutes from "astro-localized-routes";
 export default defineConfig({
   integrations: [
     localizedRoutes({
-      locales: ["fr", "en"],
-      defaultLocale: "fr",
+      locales: ["es", "en"],
+      defaultLocale: "es",
       routes: {
-        "/about": { fr: "/a-propos", en: "/about" },
+        "/about": { es: "/acerca-de", en: "/about" },
       },
     }),
   ],
@@ -40,8 +40,8 @@ export default defineConfig({
 
 ```js
 routes: {
-  "/about": { fr: "/a-propos", en: "/about" },
-  "/blog/[slug]": { fr: "/journal/[slug]", en: "/blog/[slug]" },
+  "/about": { es: "/acerca-de", en: "/about" },
+  "/blog/[slug]": { es: "/articulos/[slug]", en: "/blog/[slug]" },
 },
 ```
 
@@ -56,7 +56,7 @@ routes: {
 
 **النوع:** `boolean` · **القيمة الافتراضية:** `false`
 
-قدّم اللغة الافتراضية أيضًا تحت بادئتها، مثل `/fr/a-propos` بدلًا من `/a-propos`.
+قدّم اللغة الافتراضية أيضًا تحت بادئتها، مثل `/es/acerca-de` بدلًا من `/acerca-de`.
 
 ## `missingRouteBehavior`
 

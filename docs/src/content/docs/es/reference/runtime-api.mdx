@@ -1,0 +1,112 @@
+---
+title: API de runtime
+description: Las funciones auxiliares que exporta virtual:astro-localized-routes.
+---
+
+```ts
+import {
+  getLocale,
+  getAlternates,
+  getLocalizedPath,
+  locales,
+  defaultLocale,
+  type Locale,
+} from "virtual:astro-localized-routes";
+```
+
+El módulo está tipado a partir de tu configuración. Sus tipos se generan cuando ejecutas `astro dev`, `astro build` o `astro sync`.
+
+## `getLocale()`
+
+**Tipo:** `(context: { routePattern: string; url: URL; originPathname: string; request: Request }) => Locale`
+
+Devuelve el idioma de la ruta actual. Pasa `Astro` en las páginas y los componentes, o el contexto en los endpoints y el middleware.
+
+```astro
+---
+import { getLocale } from "virtual:astro-localized-routes";
+
+const locale = getLocale(Astro);
+---
+
+<html lang={locale}>
+```
+
+- Las rutas creadas por la integración devuelven su propio idioma.
+- Las páginas de error y cualquier otra ruta devuelven el idioma con el que empieza el path solicitado (por ejemplo, `en` para `/en/missing` o `/en/feed.xml`), o el idioma por defecto.
+- Después de una reescritura, el path al que se reescribió la petición tiene prioridad, salvo que no empiece por un idioma: `/missing` reescrito a `/es/missing` devuelve `es`, y `/en/missing` reescrito a `/404` devuelve `en`.
+- Las server islands y las actions devuelven el idioma de la página que las llamó, a partir de la cabecera `Referer` que envía el navegador.
+
+Consulta [Leer el idioma actual](/es/guides/current-locale/).
+
+## `getAlternates()`
+
+**Tipo:** `(context: { routePattern: string; params: Record<string, string | undefined> }) => { locale: Locale; path: string }[]`
+
+Devuelve el path de la página actual en cada idioma en el que existe, incluido el idioma actual, en el orden de `locales`. Pasa `Astro` en las páginas y los componentes, o el contexto en los endpoints y el middleware.
+
+```astro
+---
+import { getAlternates } from "virtual:astro-localized-routes";
+---
+
+{getAlternates(Astro).map(({ locale, path }) => (
+  <link rel="alternate" hreflang={locale} href={new URL(path, Astro.site)} />
+))}
+```
+
+- Los paths incluyen `base`, y terminan con una barra cuando Astro añade una a sus propios enlaces.
+- Las rutas dinámicas usan los parámetros actuales para cada idioma. Para slugs traducidos, usa [`getLocalizedPath()`](#getlocalizedpath).
+- Las páginas de error, las server islands, las actions y las rutas de las páginas no localizadas devuelven una lista vacía.
+
+Consulta [Selector de idioma y hreflang](/es/guides/language-switcher/).
+
+## `getLocalizedPath()`
+
+**Tipo:** `(pathOrRoute: string | URL, locale: Locale, params?: Record<string, string | null | undefined>) => string | undefined`
+
+Devuelve el path de una página en un idioma, para enlazar a ella.
+
+```astro
+---
+import { getLocale, getLocalizedPath } from "virtual:astro-localized-routes";
+
+const locale = getLocale(Astro);
+---
+
+<a href={getLocalizedPath("/about", locale)}>About</a>
+<a href={getLocalizedPath("/blog/[slug]", locale, { slug: "mi-articulo" })}>
+  Mi artículo
+</a>
+```
+
+- `pathOrRoute` es la ruta de la página como en `routes` (`/blog/[slug]`), una de sus rutas localizadas (`/articulos/[slug]`), un path de tu sitio (`/articulos/mi-articulo`), o una `URL` como `Astro.url`. Las rutas y los paths se escriben sin `base`; una `URL` lo incluye.
+- `params` rellena los parámetros de una ruta, y reemplaza los que se leen de un path. Un parámetro que falta o es `undefined` lanza un [error](/es/reference/errors/#missing-parameter-for-the-route), excepto un parámetro rest, que puede estar vacío.
+- Los paths incluyen `base`, terminan con una barra cuando Astro añade una a sus propios enlaces, y conservan la query y el hash del path que pasas.
+- Devuelve `undefined` cuando el path no lo sirve una página localizada, cuando la página no tiene path en ese idioma, cuando un parámetro de la ruta es `null`, o cuando el idioma no es uno de tus `locales`.
+
+Consulta [Enlazar a otras páginas](/es/guides/linking-to-pages/).
+
+## `locales`
+
+**Tipo:** `readonly Locale[]`
+
+Los `locales` de tu configuración.
+
+## `defaultLocale`
+
+**Tipo:** `Locale`
+
+El `defaultLocale` de tu configuración.
+
+## `Locale`
+
+**Tipo:** `"es" | "en"`, a partir de tu configuración
+
+La unión de tus idiomas, por ejemplo para tipar un diccionario:
+
+```ts
+import type { Locale } from "virtual:astro-localized-routes";
+
+const labels: Record<Locale, string> = { es: "Español", en: "English" };
+```
