@@ -5,6 +5,14 @@ description: معنى كل خطأ يرميه astro-localized-routes، وكيفي
 
 يفحص التكامل إعداداتك عند بدء تشغيل Astro، ويتوقف مع أحد هذه الأخطاء عند وجود مشكلة.
 
+## Default locale must be one of the locales
+
+```
+Default locale "de" must be one of the locales: ["fr","en"]
+```
+
+القيمة [`defaultLocale`](/ar/reference/configuration/#defaultlocale) ليست ضمن [`locales`](/ar/reference/configuration/#locales). أضفها إلى `locales`، أو اختر إحدى قيمها.
+
 ## Missing route for pattern
 
 ```
@@ -39,6 +47,12 @@ Localized pattern conflict: pattern "/blog" for file "about.astro" and locale "f
 
 يحدث هذا أيضًا عندما يحتوي مشروعك على صفحة في مسار صفحة خطأ مترجمة، مثل `src/pages/en/404.astro`. اضبط [`errorPages: []`](/ar/guides/error-pages/) لاستخدام صفحاتك الخاصة.
 
+```
+Localized pattern conflict: pattern "/fr/x" for file "fr/x.astro" and locale "fr" is already used by locale "en"
+```
+
+لا يمكن للمسار أن يقدّم إلا لغة واحدة. يحدث هذا عندما تنتهي لغتان لصفحة ما عند المسار الأصلي للصفحة نفسها. على سبيل المثال، مع `locales: ["en", "fr"]` و`defaultLocale: "en"`، تُقدَّم الصفحة `src/pages/fr/x.astro` مع `"/fr/x": { en: "/fr/x", fr: "/x" }` على `/fr/x` بالإنجليزية، وعلى `/fr` + `/x` بالفرنسية. امنح الصفحة مسارًا آخر في إحدى اللغتين.
+
 ## Localized patterns are not allowed to use error page paths
 
 ```
@@ -69,4 +83,7 @@ Duplicate routes for page "/about": "/about" and "/about/"
 Missing parameter "slug" for the route "/journal/[slug]"
 ```
 
-ترميه الدالة [`getAlternates`](/ar/reference/runtime-api/#getalternates) عندما يفتقد السياق الذي تتلقاه أحد معاملات المسار. مرّر `Astro`، أو السياق الكامل لنقطة النهاية أو الوسيط، بدلًا من كائن تبنيه بنفسك.
+يُرمى هذا الخطأ أثناء تصيير الصفحة، لا عند بدء تشغيل Astro:
+
+- من قِبل الدالة [`getAlternates`](/ar/reference/runtime-api/#getalternates)، عندما يفتقد السياق الذي تتلقاه أحد معاملات المسار. مرّر `Astro`، أو السياق الكامل لنقطة النهاية أو الوسيط، بدلًا من كائن تبنيه بنفسك.
+- من قِبل الدالة [`getLocalizedPath`](/ar/reference/runtime-api/#getlocalizedpath)، عندما تمرّر مسارًا دون قيمة لأحد معاملاته، أو بالقيمة `undefined`. مرّر المعامل، أو اضبطه على `null` للحصول على `undefined` عندما لا تكون الصفحة موجودة في تلك اللغة. راجع [الصفحات غير الموجودة في كل اللغات](/ar/guides/linking-to-pages/#الصفحات-غير-الموجودة-في-كل-اللغات).

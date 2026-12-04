@@ -75,7 +75,10 @@ const locale = getLocale(Astro);
 
 ## استبدل الدوال المساعدة في astro:i18n
 
-لم يعد بالإمكان استخدام الدوال المساعدة في `astro:i18n`. للروابط إلى الصفحة الحالية في لغات أخرى، مثل `getRelativeLocaleUrl(locale, Astro.url.pathname)`، استخدم [`getAlternates`](/ar/guides/language-switcher/). وللروابط إلى صفحات أخرى، اكتب مساراتها المترجمة.
+لم يعد بالإمكان استخدام الدوال المساعدة في `astro:i18n`:
+
+- للروابط إلى الصفحة الحالية في لغات أخرى، مثل `getRelativeLocaleUrl(locale, Astro.url.pathname)`، استخدم [`getAlternates`](/ar/guides/language-switcher/).
+- للروابط إلى صفحات أخرى، مثل `getRelativeLocaleUrl(locale, "about")`، استخدم [`getLocalizedPath`](/ar/guides/linking-to-pages/)، التي تترجم المسار أيضًا: `getLocalizedPath("/about", locale)`.
 
 ## ما ليس له مقابل
 

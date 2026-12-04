@@ -26,20 +26,18 @@ const current = getLocale(Astro);
 
 <nav aria-label="Language">
   <ul>
-    {
-      getAlternates(Astro).map(({ locale, path }) => (
-        <li>
-          <a
-            href={path}
-            hreflang={locale}
-            lang={locale}
-            aria-current={locale === current ? "page" : undefined}
-          >
-            {labels[locale]}
-          </a>
-        </li>
-      ))
-    }
+    {getAlternates(Astro).map(({ locale, path }) => (
+      <li>
+        <a
+          href={path}
+          hreflang={locale}
+          lang={locale}
+          aria-current={locale === current ? "page" : undefined}
+        >
+          {labels[locale]}
+        </a>
+      </li>
+    ))}
   </ul>
 </nav>
 ```
@@ -58,11 +56,9 @@ const alternates = getAlternates(Astro);
 ---
 
 <head>
-  {
-    alternates.map(({ locale, path }) => (
-      <link rel="alternate" hreflang={locale} href={new URL(path, Astro.site)} />
-    ))
-  }
+  {alternates.map(({ locale, path }) => (
+    <link rel="alternate" hreflang={locale} href={new URL(path, Astro.site)} />
+  ))}
 </head>
 ```
 
@@ -77,7 +73,27 @@ const alternates = getAlternates(Astro);
 
 تستخدم المسارات الديناميكية المعاملات الحالية لكل اللغات، لذا يحصل `/journal/mon-article` على `/en/blog/mon-article/`.
 
-إذا كانت قيم slug لديك مترجمة، أو كان أحد المُدخلات غير موجود في كل اللغات (مثل مقالة متوفرة بالفرنسية فقط)، فأنشئ تلك الروابط بنفسك في الوقت الحالي. وإلا فستقود إلى صفحات لم تُبنَ.
+إذا كانت قيم slug لديك مترجمة، أو كان أحد المُدخلات غير موجود في كل اللغات (مثل مقالة متوفرة بالفرنسية فقط)، فأنشئ تلك الروابط باستخدام [`getLocalizedPath`](/ar/guides/linking-to-pages/) بدلًا من ذلك. وإلا فستقود إلى صفحات لم تُبنَ.
+
+على سبيل المثال، مع مقالات تخزّن قيمة slug لكل ترجمة، و`null` للغة التي لم تُترجم إليها:
+
+```astro title="src/components/PostLanguageSwitcher.astro"
+---
+import { getLocalizedPath, locales } from "virtual:astro-localized-routes";
+
+const { post } = Astro.props;
+
+// `post.data.slugs` is `{ fr: "mon-article", en: "my-article" }`
+const alternates = locales.flatMap((locale) => {
+  const path = getLocalizedPath("/blog/[slug]", locale, {
+    slug: post.data.slugs[locale] ?? null,
+  });
+  return path === undefined ? [] : [{ locale, path }];
+});
+---
+```
+
+تُستبعد اللغات التي لم تُترجم إليها المقالة، كما في `getAlternates`.
 
 ## عندما تكون القائمة فارغة
 

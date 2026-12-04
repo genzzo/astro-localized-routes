@@ -7,6 +7,7 @@ description: الدوال المساعدة التي تصدّرها الوحدة 
 import {
   getLocale,
   getAlternates,
+  getLocalizedPath,
   locales,
   defaultLocale,
   type Locale,
@@ -17,7 +18,7 @@ import {
 
 ## `getLocale()`
 
-**النوع:** `(context: { routePattern: string; originPathname: string; request: Request }) => Locale`
+**النوع:** `(context: { routePattern: string; url: URL; originPathname: string; request: Request }) => Locale`
 
 تُرجع لغة المسار الحالي. مرّر `Astro` في الصفحات والمكوّنات، أو السياق في نقاط النهاية والوسيط.
 
@@ -33,7 +34,8 @@ const locale = getLocale(Astro);
 
 - تُرجع المسارات التي ينشئها التكامل لغتها الخاصة.
 - تُرجع صفحات الخطأ وأي مسار آخر اللغة التي يبدأ بها المسار المطلوب (مثل `en` للمسار `/en/missing` أو `/en/feed.xml`)، أو اللغة الافتراضية.
-- تُرجع جزر الخادم والإجراءات لغة الصفحة التي استدعتها.
+- بعد إعادة الكتابة، تكون الأولوية للمسار الذي أُعيد كتابة الطلب إليه، ما لم يكن لا يبدأ بلغة: يُرجع `/missing` الذي أُعيد كتابته إلى `/fr/missing` القيمة `fr`، ويُرجع `/en/missing` الذي أُعيد كتابته إلى `/404` القيمة `en`.
+- تُرجع جزر الخادم والإجراءات لغة الصفحة التي استدعتها، انطلاقًا من الترويسة `Referer` التي يرسلها المتصفح.
 
 راجع [قراءة اللغة الحالية](/ar/guides/current-locale/).
 
@@ -48,18 +50,42 @@ const locale = getLocale(Astro);
 import { getAlternates } from "virtual:astro-localized-routes";
 ---
 
-{
-  getAlternates(Astro).map(({ locale, path }) => (
-    <link rel="alternate" hreflang={locale} href={new URL(path, Astro.site)} />
-  ))
-}
+{getAlternates(Astro).map(({ locale, path }) => (
+  <link rel="alternate" hreflang={locale} href={new URL(path, Astro.site)} />
+))}
 ```
 
 - تتضمن المسارات قيمة `base`، وتنتهي بشرطة مائلة عندما يضيفها Astro إلى روابطه الخاصة.
-- تستخدم المسارات الديناميكية المعاملات الحالية لكل اللغات.
+- تستخدم المسارات الديناميكية المعاملات الحالية لكل اللغات. لقيم slug المترجمة، استخدم [`getLocalizedPath()`](#getlocalizedpath).
 - تُرجع صفحات الخطأ، وجزر الخادم، والإجراءات، ومسارات الصفحات غير المترجمة قائمةً فارغة.
 
 راجع [مبدّل اللغة وروابط hreflang](/ar/guides/language-switcher/).
+
+## `getLocalizedPath()`
+
+**النوع:** `(pathOrRoute: string | URL, locale: Locale, params?: Record<string, string | null | undefined>) => string | undefined`
+
+تُرجع مسار صفحة في لغة ما، للربط بها.
+
+```astro
+---
+import { getLocale, getLocalizedPath } from "virtual:astro-localized-routes";
+
+const locale = getLocale(Astro);
+---
+
+<a href={getLocalizedPath("/about", locale)}>About</a>
+<a href={getLocalizedPath("/blog/[slug]", locale, { slug: "mon-article" })}>
+  Mon article
+</a>
+```
+
+- `pathOrRoute` هو مسار الصفحة كما في `routes` (`/blog/[slug]`)، أو أحد مساراتها المترجمة (`/journal/[slug]`)، أو مسار في موقعك (`/journal/mon-article`)، أو كائن `URL` مثل `Astro.url`. تُكتب المسارات دون `base`، أما `URL` فيتضمنها.
+- يملأ `params` معاملات المسار، ويحلّ محلّ المعاملات المقروءة من المسار الممرَّر. يرمي المعامل المفقود أو الذي قيمته `undefined` [خطأً](/ar/reference/errors/#missing-parameter-for-the-route)، باستثناء معامل rest، الذي قد يكون فارغًا.
+- تتضمن المسارات قيمة `base`، وتنتهي بشرطة مائلة عندما يضيفها Astro إلى روابطه الخاصة، وتحتفظ بالاستعلام والجزء (hash) من المسار الذي تمرّره.
+- تُرجع `undefined` عندما لا تقدّم صفحةٌ مترجمة المسارَ، أو عندما لا يكون للصفحة مسار في تلك اللغة، أو عندما يكون أحد معاملات المسار مضبوطًا على `null`، أو عندما لا تكون اللغة إحدى قيم `locales` لديك.
+
+راجع [الربط بالصفحات الأخرى](/ar/guides/linking-to-pages/).
 
 ## `locales`
 
